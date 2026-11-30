@@ -1,0 +1,10 @@
+Frame Clock is a single-purpose utility: a full-screen clock designed to be filmed, so that every frame of a video recording carries a readable timestamp. People use it to measure delays and durations from video footage.
+
+No account or sign-in is needed.
+
+How to use it:
+1. Open the app. It shows seconds and tenths of a second in large digits, inside a coloured band that sweeps around the screen once per second.
+2. Tap anywhere on the screen. An info button appears in the bottom-right corner for a few seconds.
+3. Tap the info button. A panel explains how to read the clock and links to the privacy policy and the support page.
+
+The app collects no data, makes no network requests and contains no third-party code.

@@ -1,0 +1,25 @@
+Frame Clock turns your iPad or iPhone into a clock that is made to be filmed.
+
+Put it in the shot while you record. Afterwards every frame of the video carries its own timestamp, so you can measure how long something took, compare a screen with the real event, or line up recordings from several cameras.
+
+WHAT YOU SEE
+• Large white digits on black: seconds and tenths of a second, readable from across a room and by text recognition software.
+• A coloured band around the screen that works as a second hand. Each second a new colour sweeps once around the edge. The position of its leading edge shows the fraction of the second, in steps as fine as one refresh of the display.
+
+MADE FOR MEASURING
+• The clock is redrawn on every refresh of the display and shows the time at which that picture appears on the screen.
+• Blue and orange alternate every second, so neighbouring seconds are never confused.
+• The screen stays awake for as long as the app is open.
+• It works in portrait and landscape and fills whatever screen it is given.
+
+GOOD FOR
+• Measuring the delay of a video stream, a TV or a monitor
+• Timing how fast an app, a device or a machine responds
+• Lining up footage from several cameras
+• Science experiments and sports analysis
+• A plain, large seconds display
+
+NOTHING ELSE
+No ads. No accounts. No analytics. No in-app purchases. Frame Clock collects no data and never uses the network.
+
+Tap the screen, then the info button, for a short explanation of how to read the clock.
