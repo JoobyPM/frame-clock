@@ -1,0 +1,288 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXContainerItemProxy section */
+		0C0000000000000000000010 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0C0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0C0000000000000000000008;
+			remoteInfo = OCRClock;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0C0000000000000000000006 /* OCRClock.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OCRClock.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0C0000000000000000000007 /* OCRClockTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OCRClockTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0C000000000000000000001C /* Project.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Project.xcconfig; sourceTree = "<group>"; };
+		0C000000000000000000001D /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
+		0C000000000000000000001E /* Tests.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Tests.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		0C0000000000000000000004 /* OCRClock */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = OCRClock;
+			sourceTree = "<group>";
+		};
+		0C0000000000000000000005 /* OCRClockTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = OCRClockTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0C000000000000000000000B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0C000000000000000000000E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0C0000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				0C0000000000000000000004 /* OCRClock */,
+				0C0000000000000000000005 /* OCRClockTests */,
+				0C000000000000000000001B /* Configuration */,
+				0C0000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		0C0000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0C0000000000000000000006 /* OCRClock.app */,
+				0C0000000000000000000007 /* OCRClockTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		0C000000000000000000001B /* Configuration */ = {
+			isa = PBXGroup;
+			children = (
+				0C000000000000000000001C /* Project.xcconfig */,
+				0C000000000000000000001D /* App.xcconfig */,
+				0C000000000000000000001E /* Tests.xcconfig */,
+			);
+			path = Configuration;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0C0000000000000000000008 /* OCRClock */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0C0000000000000000000015 /* Build configuration list for PBXNativeTarget "OCRClock" */;
+			buildPhases = (
+				0C000000000000000000000A /* Sources */,
+				0C000000000000000000000B /* Frameworks */,
+				0C000000000000000000000C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				0C0000000000000000000004 /* OCRClock */,
+			);
+			name = OCRClock;
+			productName = OCRClock;
+			productReference = 0C0000000000000000000006 /* OCRClock.app */;
+			productType = "com.apple.product-type.application";
+		};
+		0C0000000000000000000009 /* OCRClockTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0C0000000000000000000018 /* Build configuration list for PBXNativeTarget "OCRClockTests" */;
+			buildPhases = (
+				0C000000000000000000000D /* Sources */,
+				0C000000000000000000000E /* Frameworks */,
+				0C000000000000000000000F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0C0000000000000000000011 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				0C0000000000000000000005 /* OCRClockTests */,
+			);
+			name = OCRClockTests;
+			productName = OCRClockTests;
+			productReference = 0C0000000000000000000007 /* OCRClockTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		0C0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				TargetAttributes = {
+					0C0000000000000000000009 = {
+						TestTargetID = 0C0000000000000000000008;
+					};
+				};
+			};
+			buildConfigurationList = 0C0000000000000000000012 /* Build configuration list for PBXProject "OCRClock" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 0C0000000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 0C0000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0C0000000000000000000008 /* OCRClock */,
+				0C0000000000000000000009 /* OCRClockTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0C000000000000000000000C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0C000000000000000000000F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0C000000000000000000000A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0C000000000000000000000D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0C0000000000000000000011 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0C0000000000000000000008 /* OCRClock */;
+			targetProxy = 0C0000000000000000000010 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0C0000000000000000000013 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0C000000000000000000001C /* Project.xcconfig */;
+			buildSettings = {
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		0C0000000000000000000014 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0C000000000000000000001C /* Project.xcconfig */;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		0C0000000000000000000016 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0C000000000000000000001D /* App.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		0C0000000000000000000017 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0C000000000000000000001D /* App.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		0C0000000000000000000019 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0C000000000000000000001E /* Tests.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		0C000000000000000000001A /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0C000000000000000000001E /* Tests.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0C0000000000000000000012 /* Build configuration list for PBXProject "OCRClock" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0C0000000000000000000013 /* Debug */,
+				0C0000000000000000000014 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0C0000000000000000000015 /* Build configuration list for PBXNativeTarget "OCRClock" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0C0000000000000000000016 /* Debug */,
+				0C0000000000000000000017 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0C0000000000000000000018 /* Build configuration list for PBXNativeTarget "OCRClockTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0C0000000000000000000019 /* Debug */,
+				0C000000000000000000001A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 0C0000000000000000000001 /* Project object */;
+}
