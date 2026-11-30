@@ -8,6 +8,11 @@ INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES
 INFOPLIST_KEY_UILaunchScreen_Generation = YES
 INFOPLIST_KEY_UIStatusBarHidden = YES
 
+// Holds the one key the generated Info.plist cannot express: without
+// CADisableMinimumFrameDurationOnPhone an iPhone redraws the clock at 60 Hz at most, even on a
+// 120 Hz display. Every other key comes from the INFOPLIST_KEY settings here.
+INFOPLIST_FILE = Configuration/Info.plist
+
 // The clock is black on every device, so the launch screen and the info panel are dark too.
 INFOPLIST_KEY_UIUserInterfaceStyle = Dark
 

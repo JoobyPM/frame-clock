@@ -36,7 +36,10 @@ final class ClockViewController: UIViewController {
 
     // The link retains this controller, which is intended: the clock is the app's only screen
     // and runs for the whole life of the process.
-    CADisplayLink(target: self, selector: #selector(renderFrame)).add(to: .main, forMode: .common)
+    let link = CADisplayLink(target: self, selector: #selector(renderFrame))
+    // Every refresh the display can make is a finer step of the band, so ask for all of them.
+    link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+    link.add(to: .main, forMode: .common)
   }
 
   override func viewDidAppear(_ animated: Bool) {

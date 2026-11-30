@@ -22,6 +22,7 @@
 		0C000000000000000000001C /* Project.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Project.xcconfig; sourceTree = "<group>"; };
 		0C000000000000000000001D /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
 		0C000000000000000000001E /* Tests.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Tests.xcconfig; sourceTree = "<group>"; };
+		0C000000000000000000002C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -80,6 +81,7 @@
 				0C000000000000000000001C /* Project.xcconfig */,
 				0C000000000000000000001D /* App.xcconfig */,
 				0C000000000000000000001E /* Tests.xcconfig */,
+				0C000000000000000000002C /* Info.plist */,
 			);
 			path = Configuration;
 			sourceTree = "<group>";
