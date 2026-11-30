@@ -14,6 +14,13 @@
 			remoteGlobalIDString = 0C0000000000000000000008;
 			remoteInfo = FrameClock;
 		};
+		0C0000000000000000000026 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0C0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0C0000000000000000000008;
+			remoteInfo = FrameClock;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
@@ -22,6 +29,8 @@
 		0C000000000000000000001C /* Project.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Project.xcconfig; sourceTree = "<group>"; };
 		0C000000000000000000001D /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
 		0C000000000000000000001E /* Tests.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Tests.xcconfig; sourceTree = "<group>"; };
+		0C0000000000000000000021 /* FrameClockUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FrameClockUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0C000000000000000000002B /* UITests.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = UITests.xcconfig; sourceTree = "<group>"; };
 		0C000000000000000000002C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -34,6 +43,11 @@
 		0C0000000000000000000005 /* FrameClockTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = FrameClockTests;
+			sourceTree = "<group>";
+		};
+		0C0000000000000000000020 /* FrameClockUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FrameClockUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -53,6 +67,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		0C0000000000000000000024 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -61,6 +82,7 @@
 			children = (
 				0C0000000000000000000004 /* FrameClock */,
 				0C0000000000000000000005 /* FrameClockTests */,
+				0C0000000000000000000020 /* FrameClockUITests */,
 				0C000000000000000000001B /* Configuration */,
 				0C0000000000000000000003 /* Products */,
 			);
@@ -71,6 +93,7 @@
 			children = (
 				0C0000000000000000000006 /* FrameClock.app */,
 				0C0000000000000000000007 /* FrameClockTests.xctest */,
+				0C0000000000000000000021 /* FrameClockUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -81,6 +104,7 @@
 				0C000000000000000000001C /* Project.xcconfig */,
 				0C000000000000000000001D /* App.xcconfig */,
 				0C000000000000000000001E /* Tests.xcconfig */,
+				0C000000000000000000002B /* UITests.xcconfig */,
 				0C000000000000000000002C /* Info.plist */,
 			);
 			path = Configuration;
@@ -130,6 +154,27 @@
 			productReference = 0C0000000000000000000007 /* FrameClockTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		0C0000000000000000000022 /* FrameClockUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0C0000000000000000000028 /* Build configuration list for PBXNativeTarget "FrameClockUITests" */;
+			buildPhases = (
+				0C0000000000000000000023 /* Sources */,
+				0C0000000000000000000024 /* Frameworks */,
+				0C0000000000000000000025 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0C0000000000000000000027 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				0C0000000000000000000020 /* FrameClockUITests */,
+			);
+			name = FrameClockUITests;
+			productName = FrameClockUITests;
+			productReference = 0C0000000000000000000021 /* FrameClockUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -139,6 +184,9 @@
 				BuildIndependentTargetsInParallel = 1;
 				TargetAttributes = {
 					0C0000000000000000000009 = {
+						TestTargetID = 0C0000000000000000000008;
+					};
+					0C0000000000000000000022 = {
 						TestTargetID = 0C0000000000000000000008;
 					};
 				};
@@ -159,6 +207,7 @@
 			targets = (
 				0C0000000000000000000008 /* FrameClock */,
 				0C0000000000000000000009 /* FrameClockTests */,
+				0C0000000000000000000022 /* FrameClockUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -172,6 +221,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		0C000000000000000000000F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0C0000000000000000000025 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -195,6 +251,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		0C0000000000000000000023 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -202,6 +265,11 @@
 			isa = PBXTargetDependency;
 			target = 0C0000000000000000000008 /* FrameClock */;
 			targetProxy = 0C0000000000000000000010 /* PBXContainerItemProxy */;
+		};
+		0C0000000000000000000027 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0C0000000000000000000008 /* FrameClock */;
+			targetProxy = 0C0000000000000000000026 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -254,6 +322,20 @@
 			};
 			name = Release;
 		};
+		0C0000000000000000000029 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0C000000000000000000002B /* UITests.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		0C000000000000000000002A /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0C000000000000000000002B /* UITests.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -280,6 +362,15 @@
 			buildConfigurations = (
 				0C0000000000000000000019 /* Debug */,
 				0C000000000000000000001A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0C0000000000000000000028 /* Build configuration list for PBXNativeTarget "FrameClockUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0C0000000000000000000029 /* Debug */,
+				0C000000000000000000002A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

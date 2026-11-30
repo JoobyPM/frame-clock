@@ -1,13 +1,20 @@
 PROJECT := FrameClock.xcodeproj
 SCHEME := FrameClock
-SOURCES := FrameClock FrameClockTests
+SOURCES := FrameClock FrameClockTests FrameClockUITests
 IPAD := platform=iOS Simulator,name=iPad (A16)
 IPHONE := platform=iOS Simulator,name=iPhone 18 Pro
 BUILD_DIR := build
 RESULT_BUNDLE := $(BUILD_DIR)/Test.xcresult
 MIN_LINE_COVERAGE := 0.8
 
-.PHONY: fmt lint test coverage check
+# The App Store requires screenshots at the 13-inch iPad size.
+IPAD_STORE := platform=iOS Simulator,name=iPad Pro 13-inch (M5)
+SCREENSHOT_SCHEME := StoreScreenshots
+SCREENSHOT_BUNDLE := $(BUILD_DIR)/Screenshots.xcresult
+SCREENSHOT_EXPORT := $(BUILD_DIR)/screenshots
+SCREENSHOT_DIR := AppStore/screenshots
+
+.PHONY: fmt lint test coverage check screenshots
 
 fmt:
 	swift format --in-place --recursive --parallel $(SOURCES)
@@ -31,3 +38,25 @@ coverage: test
 			'.[] | select(.name == "$(SCHEME).app") | .lineCoverage | ., . >= $$min'
 
 check: lint coverage
+
+# Each attachment is named "<shot>_0_<uuid>.png"; it is filed as <device>/<shot>.png.
+screenshots:
+	rm -rf $(SCREENSHOT_BUNDLE) $(SCREENSHOT_EXPORT)
+	xcodebuild test -quiet \
+		-project $(PROJECT) \
+		-scheme $(SCREENSHOT_SCHEME) \
+		-destination '$(IPAD_STORE)' \
+		-destination '$(IPHONE)' \
+		-derivedDataPath $(BUILD_DIR)/DerivedData \
+		-resultBundlePath $(SCREENSHOT_BUNDLE)
+	xcrun xcresulttool export attachments \
+		--path $(SCREENSHOT_BUNDLE) --output-path $(SCREENSHOT_EXPORT)
+	jq --raw-output '.[].attachments[] | [ \
+			.exportedFileName, \
+			(.deviceName | ascii_downcase | gsub("[^a-z0-9]+"; "-") | sub("-$$"; "")), \
+			(.suggestedHumanReadableName | split("_0_")[0]) \
+		] | join("|")' $(SCREENSHOT_EXPORT)/manifest.json \
+		| while IFS='|' read -r file device shot; do \
+			mkdir -p "$(SCREENSHOT_DIR)/$$device" \
+				&& cp "$(SCREENSHOT_EXPORT)/$$file" "$(SCREENSHOT_DIR)/$$device/$$shot.png"; \
+		done
