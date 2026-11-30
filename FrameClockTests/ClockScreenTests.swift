@@ -117,10 +117,12 @@ struct ClockScreenTests {
     #expect(try content(of: screen) != bandView(in: screen).innerFrame)
   }
 
-  @Test(.timeLimit(.minutes(1)))
-  func runningAppShowsACodeOfTheSecondTheDigitsShow() async throws {
+  @Test(.timeLimit(.minutes(1)), arguments: ClockSettings.QRCodePosition.allCases)
+  func runningAppShowsACodeOfTheSecondTheDigitsShow(position: ClockSettings.QRCodePosition)
+    async throws
+  {
     let controller = try await runningClockController()
-    controller.settings.face = .digitsAndQRCode
+    controller.settings = ClockSettings(face: .digitsAndQRCode, qrCodePosition: position)
     defer { controller.settings = ClockSettings() }
     controller.view.layoutIfNeeded()
     let reading = try readingView(in: controller.view)
@@ -136,15 +138,20 @@ struct ClockScreenTests {
     #expect(message.suffix(3) == digits.prefix(3))
   }
 
-  @Test(.timeLimit(.minutes(1)), arguments: ClockSettings.Face.allCases)
-  func runningAppShowsThePartsOfTheChosenFace(face: ClockSettings.Face) async throws {
+  @Test(
+    .timeLimit(.minutes(1)),
+    arguments: ClockSettings.Face.allCases, ClockSettings.QRCodePosition.allCases)
+  func runningAppShowsThePartsOfTheChosenFace(
+    face: ClockSettings.Face, position: ClockSettings.QRCodePosition
+  ) async throws {
     let controller = try await runningClockController()
     let screen: UIView = controller.view
-    controller.settings.face = face
+    let settings = ClockSettings(face: face, qrCodePosition: position)
+    controller.settings = settings
     defer { controller.settings = ClockSettings() }
     screen.layoutIfNeeded()
 
-    let layout = try expectedLayout(in: screen, settings: ClockSettings(face: face))
+    let layout = try expectedLayout(in: screen, settings: settings)
     let reading = try readingView(in: screen)
     let code = try #require(screen.subviews.compactMap { $0 as? QRCodeView }.first)
     #expect(reading.isHidden == (layout.reading == nil))
@@ -152,6 +159,11 @@ struct ClockScreenTests {
     #expect(reading.isHidden || reading.frame == layout.reading)
     #expect(code.isHidden || code.frame == layout.qrCode)
     #expect(!(reading.isHidden && code.isHidden))
+    if face == .digitsAndQRCode {
+      #expect(
+        position == .right
+          ? code.frame.minX > reading.frame.maxX : code.frame.minY > reading.frame.maxY)
+    }
   }
 
   @Test(.timeLimit(.minutes(1)), arguments: ClockSettings.Face.allCases)

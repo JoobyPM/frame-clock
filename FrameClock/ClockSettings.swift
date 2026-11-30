@@ -9,6 +9,12 @@ struct ClockSettings: Equatable {
     case qrCode
   }
 
+  /// Where the QR code stands when the digits are shown as well.
+  enum QRCodePosition: String, CaseIterable {
+    case below
+    case right
+  }
+
   enum Appearance: String, CaseIterable {
     case dark
     case light
@@ -18,11 +24,13 @@ struct ClockSettings: Equatable {
 
   private static let faceKey = "face"
   private static let formatKey = "format"
+  private static let qrCodePositionKey = "qrCodePosition"
   private static let showsDateKey = "showsDate"
   private static let appearanceKey = "appearance"
 
   var face = Face.digits
   var format = ClockReading.Format.unixSeconds
+  var qrCodePosition = QRCodePosition.below
   var showsDate = false
   var appearance = Appearance.dark
 }
@@ -35,6 +43,8 @@ extension ClockSettings {
       face: defaults.string(forKey: Self.faceKey).flatMap(Face.init) ?? .digits,
       format: defaults.string(forKey: Self.formatKey).flatMap(ClockReading.Format.init)
         ?? .unixSeconds,
+      qrCodePosition: defaults.string(forKey: Self.qrCodePositionKey)
+        .flatMap(QRCodePosition.init) ?? .below,
       showsDate: defaults.bool(forKey: Self.showsDateKey),
       appearance: defaults.string(forKey: Self.appearanceKey).flatMap(Appearance.init) ?? .dark)
   }
@@ -42,6 +52,7 @@ extension ClockSettings {
   func store(in defaults: UserDefaults) {
     defaults.set(face.rawValue, forKey: Self.faceKey)
     defaults.set(format.rawValue, forKey: Self.formatKey)
+    defaults.set(qrCodePosition.rawValue, forKey: Self.qrCodePositionKey)
     defaults.set(showsDate, forKey: Self.showsDateKey)
     defaults.set(appearance.rawValue, forKey: Self.appearanceKey)
   }

@@ -28,25 +28,26 @@ struct ClockLayout: Equatable {
 
     if settings.showsDate {
       let height = shortSide * Self.dateHeightFraction
-      date = Self.frame(width: free.width, height: height, centredAcross: free, top: free.minY)
+      date = Self.wholePoints(x: free.minX, y: free.minY, width: free.width, height: height)
       free = free.divided(atDistance: height + gap, from: .minYEdge).remainder
     } else {
       date = nil
     }
     let fullReadingHeight = min(free.width / readingAspectRatio, free.height)
 
-    switch settings.face {
-    case .digits:
-      reading = Self.frame(
-        width: fullReadingHeight * readingAspectRatio, height: fullReadingHeight,
-        centredAcross: free, top: free.midY - fullReadingHeight / 2)
+    switch (settings.face, settings.qrCodePosition) {
+    case (.digits, _):
+      reading = Self.wholePoints(
+        x: free.midX - fullReadingHeight * readingAspectRatio / 2,
+        y: free.midY - fullReadingHeight / 2,
+        width: fullReadingHeight * readingAspectRatio, height: fullReadingHeight)
       qrCode = nil
-    case .qrCode:
+    case (.qrCode, _):
       let side = min(free.width, free.height)
       reading = nil
-      qrCode = Self.frame(
-        width: side, height: side, centredAcross: free, top: free.midY - side / 2)
-    case .digitsAndQRCode:
+      qrCode = Self.wholePoints(
+        x: free.midX - side / 2, y: free.midY - side / 2, width: side, height: side)
+    case (.digitsAndQRCode, .below):
       // The digits keep their full size and the code takes the room that is left under them.
       // Only where that is too little for a code that can be scanned do the digits give way.
       let side = min(
@@ -54,21 +55,29 @@ struct ClockLayout: Equatable {
         max(free.height - gap - fullReadingHeight, free.height * Self.minimumQRCodeShare))
       let readingHeight = min(fullReadingHeight, free.height - gap - side)
       let top = free.midY - (readingHeight + gap + side) / 2
-      reading = Self.frame(
-        width: readingHeight * readingAspectRatio, height: readingHeight,
-        centredAcross: free, top: top)
-      qrCode = Self.frame(
-        width: side, height: side, centredAcross: free, top: top + readingHeight + gap)
+      reading = Self.wholePoints(
+        x: free.midX - readingHeight * readingAspectRatio / 2, y: top,
+        width: readingHeight * readingAspectRatio, height: readingHeight)
+      qrCode = Self.wholePoints(
+        x: free.midX - side / 2, y: top + readingHeight + gap, width: side, height: side)
+    case (.digitsAndQRCode, .right):
+      // Side by side the two are equally high, and as large as the pair can be.
+      let height = min(free.height, (free.width - gap) / (readingAspectRatio + 1))
+      let readingWidth = height * readingAspectRatio
+      let left = free.midX - (readingWidth + gap + height) / 2
+      let top = free.midY - height / 2
+      reading = Self.wholePoints(x: left, y: top, width: readingWidth, height: height)
+      qrCode = Self.wholePoints(
+        x: left + readingWidth + gap, y: top, width: height, height: height)
     }
   }
 
   /// On whole points, so that whatever is drawn in the frame starts on a pixel boundary and
   /// stays sharp.
-  private static func frame(
-    width: CGFloat, height: CGFloat, centredAcross rect: CGRect, top: CGFloat
-  ) -> CGRect {
+  private static func wholePoints(x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat)
+    -> CGRect
+  {
     CGRect(
-      x: (rect.midX - width / 2).rounded(), y: top.rounded(),
-      width: width.rounded(.down), height: height.rounded(.down))
+      x: x.rounded(), y: y.rounded(), width: width.rounded(.down), height: height.rounded(.down))
   }
 }

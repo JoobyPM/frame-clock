@@ -60,6 +60,52 @@ struct ClockLayoutTests {
     #expect(layout.reading == CGRect(x: 108, y: 20, width: 784, height: 196))
   }
 
+  /// To the right of the digits the code is as high as they are, and the pair is as large as
+  /// the width or the height allows.
+  @Test(arguments: [
+    // The width decides: 704 + 20 + 176 points fill the 900 that are free.
+    (
+      CGRect(x: 0, y: 0, width: 1000, height: 400), false,
+      CGRect(x: 50, y: 112, width: 704, height: 176),
+      CGRect(x: 774, y: 112, width: 176, height: 176)
+    ),
+    // The height decides, and the pair is centred.
+    (
+      CGRect(x: 0, y: 0, width: 3000, height: 400), false,
+      CGRect(x: 590, y: 20, width: 1440, height: 360),
+      CGRect(x: 2050, y: 20, width: 360, height: 360)
+    ),
+    // Under the date.
+    (
+      CGRect(x: 0, y: 0, width: 2000, height: 1000), true,
+      CGRect(x: 100, y: 400, width: 1400, height: 350),
+      CGRect(x: 1550, y: 400, width: 350, height: 350)
+    ),
+  ])
+  func putsTheCodeToTheRightOfDigitsOfItsOwnHeight(
+    content: CGRect, showsDate: Bool, reading: CGRect, qrCode: CGRect
+  ) {
+    let layout = ClockLayout(
+      content: content,
+      settings: ClockSettings(
+        face: .digitsAndQRCode, qrCodePosition: .right, showsDate: showsDate),
+      readingAspectRatio: 4)
+
+    #expect(layout.reading == reading)
+    #expect(layout.qrCode == qrCode)
+  }
+
+  @Test(arguments: [ClockSettings.Face.digits, .qrCode])
+  func ignoresThePositionOfTheCodeUnlessBothAreShown(face: ClockSettings.Face) {
+    let content = CGRect(x: 0, y: 0, width: 1000, height: 400)
+
+    let layout = ClockLayout(
+      content: content, settings: ClockSettings(face: face, qrCodePosition: .right),
+      readingAspectRatio: 4)
+
+    #expect(layout == self.layout(content, face: face))
+  }
+
   /// The date takes a strip a tenth of the short side high at the top, and the face is laid
   /// out in what is left below the strip and a gap.
   @Test(arguments: [
@@ -88,11 +134,12 @@ struct ClockLayoutTests {
     #expect(layout(CGRect(x: 0, y: 0, width: 2000, height: 1000), face: face).date == nil)
   }
 
-  @Test(arguments: ClockSettings.Face.allCases, [true, false])
-  func putsFramesOnWholePoints(face: ClockSettings.Face, showsDate: Bool) {
+  @Test(arguments: ClockSettings.Face.allCases, ClockSettings.QRCodePosition.allCases)
+  func putsFramesOnWholePoints(face: ClockSettings.Face, position: ClockSettings.QRCodePosition) {
     let layout = ClockLayout(
       content: CGRect(x: 0.5, y: 0.25, width: 333, height: 777),
-      settings: ClockSettings(face: face, showsDate: showsDate), readingAspectRatio: 3.7)
+      settings: ClockSettings(face: face, qrCodePosition: position, showsDate: true),
+      readingAspectRatio: 3.7)
 
     for frame in [layout.date, layout.reading, layout.qrCode].compactMap({ $0 }) {
       #expect(frame == frame.integral)
