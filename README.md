@@ -69,6 +69,8 @@ Requires Xcode 27 and `jq`.
 | `make fmt`         | Formats the sources with `swift format`.                                 |
 | `make check`       | Lints, runs the tests on an iPad and an iPhone simulator, enforces 80% coverage. |
 | `make screenshots` | Regenerates the App Store screenshots from the running app.              |
+| `make archive`     | Builds the signed release archive.                                       |
+| `make upload`      | Archives and sends the build to App Store Connect, where it appears under TestFlight. Raise `CURRENT_PROJECT_VERSION` first: a build number can be used once. |
 
 To run the app on a device, open `FrameClock.xcodeproj` in Xcode, select the device as the
 destination and press Run. Signing uses the team in `Configuration/Project.xcconfig`; change

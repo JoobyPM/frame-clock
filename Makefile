@@ -14,7 +14,10 @@ SCREENSHOT_BUNDLE := $(BUILD_DIR)/Screenshots.xcresult
 SCREENSHOT_EXPORT := $(BUILD_DIR)/screenshots
 SCREENSHOT_DIR := AppStore/screenshots
 
-.PHONY: fmt lint test coverage check screenshots
+ARCHIVE := $(BUILD_DIR)/FrameClock.xcarchive
+EXPORT_OPTIONS := Configuration/ExportOptions.plist
+
+.PHONY: fmt lint test coverage check screenshots archive upload
 
 fmt:
 	swift format --in-place --recursive --parallel $(SOURCES)
@@ -60,3 +63,24 @@ screenshots:
 			mkdir -p "$(SCREENSHOT_DIR)/$$device" \
 				&& cp "$(SCREENSHOT_EXPORT)/$$file" "$(SCREENSHOT_DIR)/$$device/$$shot.png"; \
 		done
+
+archive:
+	rm -rf $(ARCHIVE)
+	xcodebuild archive -quiet \
+		-project $(PROJECT) \
+		-scheme $(SCHEME) \
+		-configuration Release \
+		-destination 'generic/platform=iOS' \
+		-archivePath $(ARCHIVE) \
+		-derivedDataPath $(BUILD_DIR)/DerivedData \
+		-allowProvisioningUpdates
+
+# Sends the archive to App Store Connect, where it appears under TestFlight. Xcode must be
+# signed in to the team in Configuration/Project.xcconfig. App Store Connect refuses a build
+# number it has already seen, so raise CURRENT_PROJECT_VERSION before every upload.
+upload: archive
+	xcodebuild -exportArchive \
+		-archivePath $(ARCHIVE) \
+		-exportOptionsPlist $(EXPORT_OPTIONS) \
+		-exportPath $(BUILD_DIR)/Export \
+		-allowProvisioningUpdates
