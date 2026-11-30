@@ -5,31 +5,38 @@ import Testing
 
 struct ClockReadingTests {
   @Test(arguments: [
-    (0, "000.000"),
-    (1, "000.001"),
-    (999, "000.999"),
-    (1000, "001.000"),
-    (12_034, "012.034"),
-    (999_999, "999.999"),
-    (1_000_000, "000.000"),
-    (1_764_517_740_123, "740.123"),
+    (0, "000.0"),
+    (1, "000.1"),
+    (9, "000.9"),
+    (10, "001.0"),
+    (123, "012.3"),
+    (9_999, "999.9"),
+    (10_000, "000.0"),
+    (17_645_177_401, "740.1"),
   ])
-  func formatsUnixMillisecondsAsWrappedSecondsAndMilliseconds(
-    unixMilliseconds: Int, expected: String
-  ) {
-    #expect(ClockReading.text(unixMilliseconds: unixMilliseconds) == expected)
+  func formatsUnixTenthsAsWrappedSecondsAndTenths(unixTenths: Int, expected: String) {
+    #expect(ClockReading.text(unixTenths: unixTenths) == expected)
   }
 
-  // Fractions are multiples of 1/1024 so every input is an exact `Double`.
+  @Test
+  func usesOnlyCharactersOfItsAlphabet() {
+    let wrapPeriodInTenths = 10_000
+
+    let readings = (0..<wrapPeriodInTenths).map(ClockReading.text(unixTenths:))
+
+    #expect(readings.allSatisfy { $0.allSatisfy { ClockReading.alphabet.contains($0) } })
+  }
+
+  // Fractions are multiples of 1/32 so every input is an exact `Double`.
   @Test(arguments: [
-    (0.0, "000.000"),
-    (0.5, "000.500"),
-    (0.0009765625, "000.000"),
-    (999.9990234375, "999.999"),
-    (1000.0, "000.000"),
-    (1_764_517_740.875, "740.875"),
+    (0.0, "000.0"),
+    (0.5, "000.5"),
+    (0.09375, "000.0"),
+    (999.96875, "999.9"),
+    (1000.0, "000.0"),
+    (1_764_517_740.875, "740.8"),
   ])
-  func truncatesUnixTimeToWholeMilliseconds(unixTime: TimeInterval, expected: String) {
+  func truncatesUnixTimeToWholeTenths(unixTime: TimeInterval, expected: String) {
     #expect(ClockReading.text(unixTime: unixTime) == expected)
   }
 }

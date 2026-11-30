@@ -1,30 +1,54 @@
 # OCR Clock
 
-iPad app that fills the screen with the current wall-clock time as `SSS.mmm`, white on black.
-Put the iPad in a camera shot and every video frame carries an external timestamp that OCR can
-read back.
+iPad app that fills the screen with the current wall-clock time, for filming next to something
+you want to time. Every video frame then carries an external timestamp:
+
+- large white digits `SSS.d` on black, which OCR can read back to a tenth of a second;
+- a coloured band around the screen edge that sweeps once per second, whose leading edge shows
+  the fraction of the second down to one display refresh.
 
 ## The reading
 
-- `SSS` is Unix time in seconds modulo 1000, so it wraps every 16 min 40 s. `mmm` is milliseconds.
-- The value is redrawn on every display refresh and is the time at which that frame reaches the
-  screen, not the time at which it was computed.
+- `SSS` is Unix time in seconds modulo 1000, so it wraps every 16 min 40 s. `d` is tenths of a
+  second, truncated.
 - To recover full Unix time from a reading `r`, given a rough time `t` that is right to within
   500 s: `r + 1000 * round((t - r) / 1000)`.
 
+## The band
+
+- Each second a new colour starts at the top centre and runs clockwise at constant speed, painting
+  over the previous second's colour. It reaches the top centre again exactly when the second ends.
+- Even seconds sweep in soft blue, odd seconds in soft orange, so the sweeping colour always
+  agrees with the last digit of `SSS`.
+- The fraction of the second is the distance of the leading edge from the top centre, measured
+  clockwise along the middle of the band, divided by the length of that whole loop.
+- The band is 5% of the screen's short side thick.
+
 ## Accuracy
 
-- **Step size.** The reading advances once per display refresh: 16.7 ms on a 60 Hz iPad, 8.3 ms
-  on a 120 Hz one. A value stays on screen for that long.
-- **Absolute time.** The reading follows the iPad's system clock, which iPadOS sets over the
+- **Step size.** Digits and band are redrawn on every display refresh and show the time at which
+  that frame reaches the screen, not the time at which it was computed. The band therefore moves
+  in steps of one refresh: 16.7 ms on a 60 Hz iPad, 8.3 ms on a 120 Hz one.
+- **Absolute time.** The clock follows the iPad's system clock, which iPadOS sets over the
   network. Any error in that clock is an error in the reading. Intervals between two readings
   are not affected.
 - **Display pipeline.** The app assumes a frame reaches the screen one refresh interval after
-  `CADisplayLink.targetTimestamp` (see `FrameTiming`). This follows Apple's description of the
-  Core Animation render loop; it has not been measured on a device. If it is wrong, every
-  reading is off by the same one refresh interval.
-- **Camera.** Use a shutter of 1/250 s or faster. A slower shutter exposes two consecutive
-  readings into one video frame.
+  `CADisplayLink.targetTimestamp` (see `FrameTiming`). An Instruments trace on an iPad Pro
+  11-inch (iPadOS 18.0) agrees: the system schedules each frame for exactly two refresh
+  intervals after the vsync that starts it. This is the system's own schedule, not a
+  measurement of light leaving the panel.
+- **Camera.** Use a shutter of 1/250 s or faster. A slower shutter smears the leading edge of the
+  band over the distance it travels during the exposure.
+
+## Reading it back
+
+- General-purpose OCR reads the digits correctly in about 99 to 100% of frames, not in all of
+  them. Typical misses are `0` read as the letter `o`, `7` read as `/`, and the reading split in
+  two at the decimal point.
+- Restrict the OCR to digits, take the four digits it finds and ignore the point. Then discard
+  any frame whose reading does not continue the sequence of its neighbours.
+- OCR engines can fail on very large text. If the iPad nearly fills the picture, scale the image
+  down before OCR.
 
 ## Develop
 

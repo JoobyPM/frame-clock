@@ -1,21 +1,24 @@
 import Foundation
 
-/// Formats Unix time as the fixed-width `SSS.mmm` reading shown on screen.
+/// Formats Unix time as the fixed-width `SSS.d` reading shown on screen.
 enum ClockReading {
-  private static let millisecondsPerSecond = 1000
+  /// Every character a reading can contain.
+  static let alphabet = "0123456789."
+
+  private static let tenthsPerSecond = 10
 
   /// Three digits of seconds, so the reading wraps every 1000 s (16 min 40 s).
   private static let secondsModulus = 1000
 
-  /// Truncates rather than rounds, so a reading never shows a millisecond that has not begun.
+  /// Truncates rather than rounds, so a reading never shows a tenth that has not begun.
   static func text(unixTime: TimeInterval) -> String {
-    text(unixMilliseconds: Int((unixTime * Double(millisecondsPerSecond)).rounded(.down)))
+    text(unixTenths: Int((unixTime * Double(tenthsPerSecond)).rounded(.down)))
   }
 
-  static func text(unixMilliseconds: Int) -> String {
-    precondition(unixMilliseconds >= 0, "Unix time before 1970 has no SSS.mmm reading")
-    let seconds = unixMilliseconds / millisecondsPerSecond % secondsModulus
-    let milliseconds = unixMilliseconds % millisecondsPerSecond
-    return String(format: "%03d.%03d", seconds, milliseconds)
+  static func text(unixTenths: Int) -> String {
+    precondition(unixTenths >= 0, "Unix time before 1970 has no SSS.d reading")
+    let seconds = unixTenths / tenthsPerSecond % secondsModulus
+    let tenths = unixTenths % tenthsPerSecond
+    return String(format: "%03d.%d", seconds, tenths)
   }
 }
