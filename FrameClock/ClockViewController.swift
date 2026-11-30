@@ -100,8 +100,11 @@ final class ClockViewController: UIViewController {
     // piece of it. Everything that has to be read stays clear of the island, in the safe area.
     borderView.frame = view.bounds
     let content = borderView.innerFrame.intersection(view.bounds.inset(by: view.safeAreaInsets))
+    let sample = ClockReading.sample(of: settings.format)
+    readingView.sample = sample
     let layout = ClockLayout(
-      content: content, settings: settings, readingAspectRatio: ReadingView.aspectRatio)
+      content: content, settings: settings,
+      readingAspectRatio: ReadingView.aspectRatio(of: sample))
     place(readingView, in: layout.reading)
     place(qrCodeView, in: layout.qrCode)
     place(dateLabel, in: layout.date)
@@ -133,7 +136,8 @@ final class ClockViewController: UIViewController {
     let unixTime = frame.unixPresentationTime(
       wallClockNow: Date().timeIntervalSince1970, mediaTimeNow: CACurrentMediaTime())
     // All of them change in the same frame, so a camera never sees them disagree.
-    readingView.text = ClockReading.text(unixTime: unixTime)
+    readingView.text = ClockReading.text(
+      unixTime: unixTime, format: settings.format, timeZone: .current)
     qrCodeView.message = ClockReading.wholeSeconds(unixTime: unixTime)
     dateLabel.text = ClockReading.date(unixTime: unixTime, timeZone: .current)
     borderView.show(SecondSweep(unixTime: unixTime))

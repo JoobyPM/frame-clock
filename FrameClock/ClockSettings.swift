@@ -17,10 +17,12 @@ struct ClockSettings: Equatable {
   }
 
   private static let faceKey = "face"
+  private static let formatKey = "format"
   private static let showsDateKey = "showsDate"
   private static let appearanceKey = "appearance"
 
   var face = Face.digits
+  var format = ClockReading.Format.unixSeconds
   var showsDate = false
   var appearance = Appearance.dark
 }
@@ -31,12 +33,15 @@ extension ClockSettings {
   init(storedIn defaults: UserDefaults) {
     self.init(
       face: defaults.string(forKey: Self.faceKey).flatMap(Face.init) ?? .digits,
+      format: defaults.string(forKey: Self.formatKey).flatMap(ClockReading.Format.init)
+        ?? .unixSeconds,
       showsDate: defaults.bool(forKey: Self.showsDateKey),
       appearance: defaults.string(forKey: Self.appearanceKey).flatMap(Appearance.init) ?? .dark)
   }
 
   func store(in defaults: UserDefaults) {
     defaults.set(face.rawValue, forKey: Self.faceKey)
+    defaults.set(format.rawValue, forKey: Self.formatKey)
     defaults.set(showsDate, forKey: Self.showsDateKey)
     defaults.set(appearance.rawValue, forKey: Self.appearanceKey)
   }

@@ -52,25 +52,51 @@ struct ReadingViewTests {
     #expect(recognized == ["012.3"])
   }
 
-  @Test(arguments: [
-    (1100.0, 750.0),
-    (750.0, 1100.0),
-    (1100.0, 180.0),
-    (150.0, 40.0),
-  ])
-  func scalesTheDigitsToFillItsBounds(width: Double, height: Double) {
-    let view = readingView(width: width, height: height)
+  @Test(arguments: ["21:26:07.3", "49:07", "07.3", "15:49:07"])
+  func drawsEveryFormatSoThatOCRReadsItsDigits(text: String) throws {
+    let screen = screen(showing: text, style: .dark)
 
-    view.text = "000.0"
+    let recognized = try Snapshot(of: screen).recognizedDigits()
+    #expect(recognized == text.filter(\.isNumber))
+  }
+
+  @Test(
+    arguments: [
+      CGSize(width: 1100, height: 750),
+      CGSize(width: 750, height: 1100),
+      CGSize(width: 1100, height: 180),
+      CGSize(width: 150, height: 40),
+    ], ClockReading.Format.allCases)
+  func scalesTheDigitsToFillItsBounds(size: CGSize, format: ClockReading.Format) {
+    let sample = ClockReading.sample(of: format)
+    let view = readingView(width: size.width, height: size.height, sample: sample)
+
+    view.text = sample
 
     let digits = view.subviews.map(\.frame).reduce(CGRect.null) { $0.union($1) }
+    #expect(view.subviews.count == sample.count)
     #expect(view.bounds.contains(digits))
-    #expect(max(digits.width / width, digits.height / height) >= 0.95)
+    // The rounding of every character to whole points costs a small view the larger share.
+    #expect(max(digits.width / size.width, digits.height / size.height) >= 0.9)
+  }
+
+  @Test
+  func changesTheNumberOfCharactersWithTheSample() {
+    let view = readingView()
+
+    view.text = "123.4"
+    view.sample = "00:00:00.0"
+    view.layoutIfNeeded()
+
+    #expect(view.text.isEmpty)
+    #expect(view.subviews.count == 10)
+    #expect(view.bounds.contains(view.subviews.map(\.frame).reduce(CGRect.null) { $0.union($1) }))
   }
 
   @Test
   func drawsTheDigitsFromTheTopEdgeToTheBottomEdgeOfAViewOfItsOwnShape() throws {
-    let view = readingView(width: (200 * ReadingView.aspectRatio).rounded(.up), height: 200)
+    let view = readingView(
+      width: (200 * ReadingView.aspectRatio(of: "000.0")).rounded(.up), height: 200)
 
     view.text = "000.0"
 
@@ -105,11 +131,13 @@ struct ReadingViewTests {
     let screen = UIView(frame: CGRect(x: 0, y: 0, width: 1100, height: 750))
     screen.overrideUserInterfaceStyle = style
     screen.backgroundColor = .clockBackground
+    let sample = String(text.map { $0.isNumber ? "0" : $0 })
     let view = ReadingView(
       frame: ClockLayout(
         content: screen.bounds, settings: ClockSettings(),
-        readingAspectRatio: ReadingView.aspectRatio
+        readingAspectRatio: ReadingView.aspectRatio(of: sample)
       ).reading ?? .zero)
+    view.sample = sample
     screen.addSubview(view)
     screen.updateTraitsIfNeeded()
     view.layoutIfNeeded()
@@ -117,8 +145,11 @@ struct ReadingViewTests {
     return screen
   }
 
-  private func readingView(width: Double = 1100, height: Double = 750) -> ReadingView {
+  private func readingView(
+    width: Double = 1100, height: Double = 750, sample: String = "000.0"
+  ) -> ReadingView {
     let view = ReadingView(frame: CGRect(x: 0, y: 0, width: width, height: height))
+    view.sample = sample
     view.layoutIfNeeded()
     return view
   }

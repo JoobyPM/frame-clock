@@ -13,15 +13,46 @@ private final class Refusal {
 @MainActor
 @Suite(.serialized)
 struct ClockScreenTests {
-  @Test(.timeLimit(.minutes(1)))
-  func runningAppShowsALiveReading() async throws {
-    let reading = try readingView(in: try await runningClockScreen())
+  @Test(.timeLimit(.minutes(1)), arguments: ClockReading.Format.allCases)
+  func runningAppShowsALiveReadingInTheChosenFormat(format: ClockReading.Format) async throws {
+    let controller = try await runningClockController()
+    let settings = ClockSettings(format: format)
+    controller.settings = settings
+    defer { controller.settings = ClockSettings() }
+    controller.view.layoutIfNeeded()
+    let reading = try readingView(in: controller.view)
 
     let first = try await nextReading(of: reading, differentFrom: "")
     let second = try await nextReading(of: reading, differentFrom: first)
 
-    #expect(first.wholeMatch(of: /\d{3}\.\d/) != nil)
-    #expect(second.wholeMatch(of: /\d{3}\.\d/) != nil)
+    let shape = Array(ClockReading.sample(of: format))
+    #expect(first.map { $0.isNumber ? "0" : $0 } == shape)
+    #expect(second.map { $0.isNumber ? "0" : $0 } == shape)
+    #expect(reading.frame == (try expectedLayout(in: controller.view, settings: settings).reading))
+  }
+
+  // The hours and minutes can only disagree if the minute ends between the two readings of the
+  // time, so the test takes them again if they do.
+  @Test(.timeLimit(.minutes(1)))
+  func runningAppShowsTheTimeOfDayOfTheDevice() async throws {
+    let controller = try await runningClockController()
+    controller.settings = ClockSettings(format: .hours)
+    defer { controller.settings = ClockSettings() }
+    controller.view.layoutIfNeeded()
+    let reading = try readingView(in: controller.view)
+
+    var shown = ""
+    var expected = ""
+    repeat {
+      shown = try await nextReading(of: reading, differentFrom: shown)
+      expected = Date().formatted(
+        Date.VerbatimFormatStyle(
+          format:
+            "\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits)",
+          timeZone: .current, calendar: Calendar(identifier: .gregorian)))
+    } while shown.prefix(5) != expected
+
+    #expect(shown.prefix(5) == expected)
   }
 
   @Test(
@@ -275,7 +306,7 @@ struct ClockScreenTests {
   private func expectedLayout(in screen: UIView, settings: ClockSettings) throws -> ClockLayout {
     ClockLayout(
       content: try content(of: screen), settings: settings,
-      readingAspectRatio: ReadingView.aspectRatio)
+      readingAspectRatio: ReadingView.aspectRatio(of: ClockReading.sample(of: settings.format)))
   }
 
   /// What the band and the safe area leave free.

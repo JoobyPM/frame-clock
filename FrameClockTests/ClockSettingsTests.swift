@@ -5,20 +5,29 @@ import Testing
 
 @MainActor
 struct ClockSettingsTests {
+  /// Settings in which every choice differs from its default.
+  nonisolated private static let changed = ClockSettings(
+    face: .qrCode, format: .hours, showsDate: true, appearance: .light)
+
   @Test
   func startsWithTheDigitsAloneInTheDarkAppearanceWhenNothingIsStored() throws {
     try withScratchDefaults { defaults in
       #expect(
         ClockSettings(storedIn: defaults)
-          == ClockSettings(face: .digits, showsDate: false, appearance: .dark))
+          == ClockSettings(
+            face: .digits, format: .unixSeconds, showsDate: false, appearance: .dark))
     }
   }
 
-  @Test(arguments: ClockSettings.Face.allCases, ClockSettings.Appearance.allCases)
-  func readsBackWhatItStored(face: ClockSettings.Face, appearance: ClockSettings.Appearance) throws
-  {
-    let settings = ClockSettings(face: face, showsDate: face != .digits, appearance: appearance)
-
+  @Test(arguments: [
+    ClockSettings(),
+    changed,
+    ClockSettings(face: .digitsAndQRCode, format: .seconds, showsDate: true, appearance: .system),
+    ClockSettings(face: .digits, format: .minutes, showsDate: false, appearance: .light),
+    ClockSettings(face: .digits, format: .minutesAndTenths, showsDate: true, appearance: .dark),
+    ClockSettings(face: .digits, format: .hoursAndTenths, showsDate: false, appearance: .dark),
+  ])
+  func readsBackWhatItStored(settings: ClockSettings) throws {
     try withScratchDefaults { defaults in
       settings.store(in: defaults)
 
@@ -28,14 +37,20 @@ struct ClockSettingsTests {
 
   // A later version of the app may store a choice that this one has never heard of.
   @Test(arguments: [
-    ("face", ClockSettings(face: .digits, showsDate: true, appearance: .light)),
-    ("appearance", ClockSettings(face: .qrCode, showsDate: true, appearance: .dark)),
+    ("face", ClockSettings(face: .digits, format: .hours, showsDate: true, appearance: .light)),
+    (
+      "format",
+      ClockSettings(face: .qrCode, format: .unixSeconds, showsDate: true, appearance: .light)
+    ),
+    (
+      "appearance", ClockSettings(face: .qrCode, format: .hours, showsDate: true, appearance: .dark)
+    ),
   ])
   func fallsBackToTheDefaultWhereTheStoredChoiceIsUnknown(key: String, expected: ClockSettings)
     throws
   {
     try withScratchDefaults { defaults in
-      ClockSettings(face: .qrCode, showsDate: true, appearance: .light).store(in: defaults)
+      Self.changed.store(in: defaults)
       defaults.set("hologram", forKey: key)
 
       #expect(ClockSettings(storedIn: defaults) == expected)
