@@ -1,5 +1,5 @@
 PRODUCT_BUNDLE_IDENTIFIER = $(APP_BUNDLE_IDENTIFIER).tests
 
 // The tests run inside the app so they can inspect the real clock screen.
-TEST_HOST = $(BUILT_PRODUCTS_DIR)/OCRClock.app/OCRClock
+TEST_HOST = $(BUILT_PRODUCTS_DIR)/FrameClock.app/FrameClock
 BUNDLE_LOADER = $(TEST_HOST)

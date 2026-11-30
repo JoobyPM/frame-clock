@@ -1,4 +1,4 @@
-# OCR Clock
+# Frame Clock
 
 iPad app that fills the screen with the current wall-clock time, for filming next to something
 you want to time. Every video frame then carries an external timestamp:
@@ -61,5 +61,5 @@ Requires Xcode 27 and `jq`.
 
 ## Run on an iPad
 
-Open `OCRClock.xcodeproj` in Xcode, select the connected iPad as the destination and press Run.
+Open `FrameClock.xcodeproj` in Xcode, select the connected iPad as the destination and press Run.
 The screen stays awake while the app is in the foreground.

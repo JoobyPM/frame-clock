@@ -14,9 +14,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "0C0000000000000000000008"
-               BuildableName = "OCRClock.app"
-               BlueprintName = "OCRClock"
-               ReferencedContainer = "container:OCRClock.xcodeproj">
+               BuildableName = "FrameClock.app"
+               BlueprintName = "FrameClock"
+               ReferencedContainer = "container:FrameClock.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -32,9 +32,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "0C0000000000000000000008"
-            BuildableName = "OCRClock.app"
-            BlueprintName = "OCRClock"
-            ReferencedContainer = "container:OCRClock.xcodeproj">
+            BuildableName = "FrameClock.app"
+            BlueprintName = "FrameClock"
+            ReferencedContainer = "container:FrameClock.xcodeproj">
          </BuildableReference>
       </CodeCoverageTargets>
       <Testables>
@@ -43,9 +43,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "0C0000000000000000000009"
-               BuildableName = "OCRClockTests.xctest"
-               BlueprintName = "OCRClockTests"
-               ReferencedContainer = "container:OCRClock.xcodeproj">
+               BuildableName = "FrameClockTests.xctest"
+               BlueprintName = "FrameClockTests"
+               ReferencedContainer = "container:FrameClock.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -65,9 +65,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "0C0000000000000000000008"
-            BuildableName = "OCRClock.app"
-            BlueprintName = "OCRClock"
-            ReferencedContainer = "container:OCRClock.xcodeproj">
+            BuildableName = "FrameClock.app"
+            BlueprintName = "FrameClock"
+            ReferencedContainer = "container:FrameClock.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -82,9 +82,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "0C0000000000000000000008"
-            BuildableName = "OCRClock.app"
-            BlueprintName = "OCRClock"
-            ReferencedContainer = "container:OCRClock.xcodeproj">
+            BuildableName = "FrameClock.app"
+            BlueprintName = "FrameClock"
+            ReferencedContainer = "container:FrameClock.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import OCRClock
+@testable import FrameClock
 
 // Every value is a multiple of a power of two so the expectations are exact.
 struct FrameTimingTests {

@@ -1,7 +1,7 @@
 import Testing
 import UIKit
 
-@testable import OCRClock
+@testable import FrameClock
 
 @MainActor
 struct ClockScreenTests {

@@ -1,6 +1,6 @@
-PROJECT := OCRClock.xcodeproj
-SCHEME := OCRClock
-SOURCES := OCRClock OCRClockTests
+PROJECT := FrameClock.xcodeproj
+SCHEME := FrameClock
+SOURCES := FrameClock FrameClockTests
 SIMULATOR := platform=iOS Simulator,name=iPad (A16)
 BUILD_DIR := build
 RESULT_BUNDLE := $(BUILD_DIR)/Test.xcresult

@@ -12,27 +12,27 @@
 			containerPortal = 0C0000000000000000000001 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 0C0000000000000000000008;
-			remoteInfo = OCRClock;
+			remoteInfo = FrameClock;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		0C0000000000000000000006 /* OCRClock.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OCRClock.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		0C0000000000000000000007 /* OCRClockTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OCRClockTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0C0000000000000000000006 /* FrameClock.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FrameClock.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0C0000000000000000000007 /* FrameClockTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FrameClockTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		0C000000000000000000001C /* Project.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Project.xcconfig; sourceTree = "<group>"; };
 		0C000000000000000000001D /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
 		0C000000000000000000001E /* Tests.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Tests.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		0C0000000000000000000004 /* OCRClock */ = {
+		0C0000000000000000000004 /* FrameClock */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = OCRClock;
+			path = FrameClock;
 			sourceTree = "<group>";
 		};
-		0C0000000000000000000005 /* OCRClockTests */ = {
+		0C0000000000000000000005 /* FrameClockTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = OCRClockTests;
+			path = FrameClockTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -58,8 +58,8 @@
 		0C0000000000000000000002 = {
 			isa = PBXGroup;
 			children = (
-				0C0000000000000000000004 /* OCRClock */,
-				0C0000000000000000000005 /* OCRClockTests */,
+				0C0000000000000000000004 /* FrameClock */,
+				0C0000000000000000000005 /* FrameClockTests */,
 				0C000000000000000000001B /* Configuration */,
 				0C0000000000000000000003 /* Products */,
 			);
@@ -68,8 +68,8 @@
 		0C0000000000000000000003 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				0C0000000000000000000006 /* OCRClock.app */,
-				0C0000000000000000000007 /* OCRClockTests.xctest */,
+				0C0000000000000000000006 /* FrameClock.app */,
+				0C0000000000000000000007 /* FrameClockTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -87,9 +87,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		0C0000000000000000000008 /* OCRClock */ = {
+		0C0000000000000000000008 /* FrameClock */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 0C0000000000000000000015 /* Build configuration list for PBXNativeTarget "OCRClock" */;
+			buildConfigurationList = 0C0000000000000000000015 /* Build configuration list for PBXNativeTarget "FrameClock" */;
 			buildPhases = (
 				0C000000000000000000000A /* Sources */,
 				0C000000000000000000000B /* Frameworks */,
@@ -100,16 +100,16 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				0C0000000000000000000004 /* OCRClock */,
+				0C0000000000000000000004 /* FrameClock */,
 			);
-			name = OCRClock;
-			productName = OCRClock;
-			productReference = 0C0000000000000000000006 /* OCRClock.app */;
+			name = FrameClock;
+			productName = FrameClock;
+			productReference = 0C0000000000000000000006 /* FrameClock.app */;
 			productType = "com.apple.product-type.application";
 		};
-		0C0000000000000000000009 /* OCRClockTests */ = {
+		0C0000000000000000000009 /* FrameClockTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 0C0000000000000000000018 /* Build configuration list for PBXNativeTarget "OCRClockTests" */;
+			buildConfigurationList = 0C0000000000000000000018 /* Build configuration list for PBXNativeTarget "FrameClockTests" */;
 			buildPhases = (
 				0C000000000000000000000D /* Sources */,
 				0C000000000000000000000E /* Frameworks */,
@@ -121,11 +121,11 @@
 				0C0000000000000000000011 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				0C0000000000000000000005 /* OCRClockTests */,
+				0C0000000000000000000005 /* FrameClockTests */,
 			);
-			name = OCRClockTests;
-			productName = OCRClockTests;
-			productReference = 0C0000000000000000000007 /* OCRClockTests.xctest */;
+			name = FrameClockTests;
+			productName = FrameClockTests;
+			productReference = 0C0000000000000000000007 /* FrameClockTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
@@ -141,7 +141,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 0C0000000000000000000012 /* Build configuration list for PBXProject "OCRClock" */;
+			buildConfigurationList = 0C0000000000000000000012 /* Build configuration list for PBXProject "FrameClock" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -155,8 +155,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				0C0000000000000000000008 /* OCRClock */,
-				0C0000000000000000000009 /* OCRClockTests */,
+				0C0000000000000000000008 /* FrameClock */,
+				0C0000000000000000000009 /* FrameClockTests */,
 			);
 		};
 /* End PBXProject section */
@@ -198,7 +198,7 @@
 /* Begin PBXTargetDependency section */
 		0C0000000000000000000011 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 0C0000000000000000000008 /* OCRClock */;
+			target = 0C0000000000000000000008 /* FrameClock */;
 			targetProxy = 0C0000000000000000000010 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -255,7 +255,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		0C0000000000000000000012 /* Build configuration list for PBXProject "OCRClock" */ = {
+		0C0000000000000000000012 /* Build configuration list for PBXProject "FrameClock" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				0C0000000000000000000013 /* Debug */,
@@ -264,7 +264,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		0C0000000000000000000015 /* Build configuration list for PBXNativeTarget "OCRClock" */ = {
+		0C0000000000000000000015 /* Build configuration list for PBXNativeTarget "FrameClock" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				0C0000000000000000000016 /* Debug */,
@@ -273,7 +273,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		0C0000000000000000000018 /* Build configuration list for PBXNativeTarget "OCRClockTests" */ = {
+		0C0000000000000000000018 /* Build configuration list for PBXNativeTarget "FrameClockTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				0C0000000000000000000019 /* Debug */,

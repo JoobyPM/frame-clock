@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import OCRClock
+@testable import FrameClock
 
 // Fractions are multiples of 1/8 so every input is an exact `Double`.
 struct SecondSweepTests {

@@ -1,7 +1,7 @@
 import Testing
 import UIKit
 
-@testable import OCRClock
+@testable import FrameClock
 
 /// A 400 x 200 view gets a 10-point band. The band's centre line is 1160 points long and starts
 /// at (200, 5), so the probes below sit 4 points either side of where the leading edge must be.
