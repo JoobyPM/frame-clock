@@ -7,20 +7,43 @@ final class ClockViewController: UIViewController {
   /// recording puts it in only a few seconds of footage.
   private static let controlsVisibleDuration: Duration = .seconds(4)
 
-  private static let infoButtonSize: CGFloat = 44
-  private static let infoButtonMargin: CGFloat = 8
+  private static let controlSize: CGFloat = 44
+  private static let controlMargin: CGFloat = 8
 
   private let borderView = SweepBorderView()
   private let readingView = ReadingView()
   private let qrCodeView = QRCodeView()
   private let dateLabel = UILabel()
-  private let infoButton = UIButton(configuration: .plain())
   private var controlsHiding: Task<Void, Never>?
+  private let defaults: UserDefaults
 
-  var settings = ClockSettings() {
+  private lazy var settingsButton = makeControl(symbol: "gearshape", label: "Settings") {
+    [unowned self] in showSettings()
+  }
+  private lazy var infoButton = makeControl(symbol: "info.circle", label: "About this clock") {
+    [unowned self] in showInfo()
+  }
+
+  /// In the order they stand on the screen.
+  private var controls: [UIButton] { [settingsButton, infoButton] }
+
+  var settings: ClockSettings {
     didSet {
-      view.setNeedsLayout()
+      settings.store(in: defaults)
+      viewIfLoaded?.setNeedsLayout()
     }
+  }
+
+  /// - Parameter defaults: Where the settings are kept from one launch to the next.
+  init(defaults: UserDefaults = .standard) {
+    self.defaults = defaults
+    settings = ClockSettings(storedIn: defaults)
+    super.init(nibName: nil, bundle: nil)
+  }
+
+  @available(*, unavailable)
+  required init?(coder: NSCoder) {
+    fatalError("init(coder:) has not been implemented")
   }
 
   override var prefersStatusBarHidden: Bool { true }
@@ -41,14 +64,7 @@ final class ClockViewController: UIViewController {
     dateLabel.textAlignment = .center
     view.addSubview(dateLabel)
 
-    infoButton.configuration?.image = UIImage(systemName: "info.circle")
-    infoButton.configuration?.preferredSymbolConfigurationForImage = .init(pointSize: 28)
-    infoButton.configuration?.baseForegroundColor = .lightGray
-    infoButton.accessibilityLabel = "About this clock"
-    infoButton.alpha = 0
-    infoButton.addAction(
-      UIAction { [unowned self] _ in showInfo() }, for: .primaryActionTriggered)
-    view.addSubview(infoButton)
+    controls.forEach(view.addSubview)
 
     // The link retains this controller, which is intended: the clock is the app's only screen
     // and runs for the whole life of the process.
@@ -86,10 +102,13 @@ final class ClockViewController: UIViewController {
       dateLabel.font = .clockDigits(lineHeight: date.height)
     }
 
-    let inset = Self.infoButtonSize + Self.infoButtonMargin
-    infoButton.frame = CGRect(
-      x: content.maxX - inset, y: content.maxY - inset,
-      width: Self.infoButtonSize, height: Self.infoButtonSize)
+    // The controls stand side by side in the bottom right corner, the last one outermost.
+    for (place, control) in controls.reversed().enumerated() {
+      control.frame = CGRect(
+        x: content.maxX - Self.controlMargin - Self.controlSize * CGFloat(place + 1),
+        y: content.maxY - Self.controlMargin - Self.controlSize,
+        width: Self.controlSize, height: Self.controlSize)
+    }
   }
 
   override func viewSafeAreaInsetsDidChange() {
@@ -121,14 +140,59 @@ final class ClockViewController: UIViewController {
     }
   }
 
-  /// Shows the info button, then hides it again so nothing but the clock stays in the shot.
+  /// Shows the controls, then hides them again so nothing but the clock stays in the shot.
   private func revealControls() {
     controlsHiding?.cancel()
-    infoButton.alpha = 1
+    setControls(alpha: 1)
     controlsHiding = Task {
       guard (try? await Task.sleep(for: Self.controlsVisibleDuration)) != nil else { return }
-      UIView.animate(withDuration: 0.3) { self.infoButton.alpha = 0 }
+      UIView.animate(withDuration: 0.3) { self.setControls(alpha: 0) }
     }
+  }
+
+  private func setControls(alpha: CGFloat) {
+    for control in controls {
+      control.alpha = alpha
+    }
+  }
+
+  private func makeControl(
+    symbol: String, label: String, action: @escaping () -> Void
+  ) -> UIButton {
+    var configuration = UIButton.Configuration.plain()
+    configuration.image = UIImage(systemName: symbol)
+    configuration.preferredSymbolConfigurationForImage = .init(pointSize: 28)
+    configuration.baseForegroundColor = .lightGray
+    let control = UIButton(configuration: configuration, primaryAction: UIAction { _ in action() })
+    control.accessibilityLabel = label
+    control.alpha = 0
+    return control
+  }
+
+  private func showSettings() {
+    let panel = UINavigationController(
+      rootViewController: SettingsViewController(settings: settings) { [unowned self] in
+        settings = $0
+      })
+    // A popover next to its button on an iPad, which leaves the clock in view.
+    panel.modalPresentationStyle = .popover
+    panel.popoverPresentationController?.sourceItem = settingsButton
+    // From iOS 26 on, popovers and low sheets are made of glass. The white of the digits and
+    // of the QR code shining through it leaves the settings too faint to read, so the panel
+    // gets the solid background a list has everywhere else.
+    panel.popoverPresentationController?.backgroundColor = .systemGroupedBackground
+    // An iPhone shows a sheet instead. At half height, and without the dimming that normally
+    // goes with a sheet, it too leaves the clock in view as a preview of each choice.
+    if let sheet = panel.popoverPresentationController?.adaptiveSheetPresentationController {
+      let halfHeight = UISheetPresentationController.Detent.medium()
+      if #available(iOS 26.1, *) {
+        halfHeight.backgroundEffect = UIColorEffect(color: .systemGroupedBackground)
+      }
+      sheet.detents = [halfHeight, .large()]
+      sheet.largestUndimmedDetentIdentifier = halfHeight.identifier
+      sheet.prefersGrabberVisible = true
+    }
+    present(panel, animated: true)
   }
 
   private func showInfo() {

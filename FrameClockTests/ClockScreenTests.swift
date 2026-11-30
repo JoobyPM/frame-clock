@@ -136,15 +136,65 @@ struct ClockScreenTests {
   }
 
   @Test(.timeLimit(.minutes(1)))
-  func tappingTheScreenRevealsAnInfoButtonThatHidesItselfAgain() async throws {
+  func tappingTheScreenRevealsTheControlsWhichHideThemselvesAgain() async throws {
     let controller = try await runningClockController()
-    let button = try infoButton(in: controller.view)
+    let controls = [
+      try control("Settings", in: controller.view),
+      try control("About this clock", in: controller.view),
+    ]
 
     controller.touchesEnded([], with: nil)
 
-    #expect(button.alpha == 1)
-    while button.alpha > 0 {
+    #expect(controls.allSatisfy { $0.alpha == 1 })
+    while controls.contains(where: { $0.alpha > 0 }) {
       try await Task.sleep(for: .milliseconds(50))
+    }
+  }
+
+  @Test(.timeLimit(.minutes(1)))
+  func runningAppKeepsTheControlsSideBySideInsideTheBandAndTheSafeArea() async throws {
+    let screen = try await runningClockScreen()
+    let settings = try control("Settings", in: screen)
+    let info = try control("About this clock", in: screen)
+
+    #expect(try content(of: screen).contains(settings.frame.union(info.frame)))
+    #expect(settings.frame.maxX == info.frame.minX)
+    #expect(settings.frame.minY == info.frame.minY)
+    #expect(min(settings.frame.width, settings.frame.height, info.frame.width) >= 44)
+  }
+
+  @Test(.timeLimit(.minutes(1)))
+  func theSettingsButtonOpensSettingsThatChangeTheClockAtOnce() async throws {
+    let controller = try await runningClockController()
+    defer { controller.settings = ClockSettings() }
+    controller.touchesEnded([], with: nil)
+
+    try control("Settings", in: controller.view).sendActions(for: .primaryActionTriggered)
+    while controller.presentedViewController == nil {
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    let navigation = try #require(controller.presentedViewController as? UINavigationController)
+    let panel = try #require(navigation.topViewController as? SettingsViewController)
+    panel.collectionView.layoutIfNeeded()
+    panel.collectionView(panel.collectionView, didSelectItemAt: IndexPath(item: 2, section: 0))
+
+    #expect(controller.settings == ClockSettings(face: .qrCode, showsDate: false))
+    controller.view.layoutIfNeeded()
+    #expect(try readingView(in: controller.view).isHidden)
+    await withCheckedContinuation { continuation in
+      controller.dismiss(animated: false) { continuation.resume() }
+    }
+  }
+
+  @Test
+  func keepsTheSettingsForTheNextLaunch() throws {
+    try withScratchDefaults { defaults in
+      let settings = ClockSettings(face: .digitsAndQRCode, showsDate: true)
+      #expect(ClockViewController(defaults: defaults).settings == ClockSettings())
+
+      ClockViewController(defaults: defaults).settings = settings
+
+      #expect(ClockViewController(defaults: defaults).settings == settings)
     }
   }
 
@@ -153,7 +203,8 @@ struct ClockScreenTests {
     let controller = try await runningClockController()
     controller.touchesEnded([], with: nil)
 
-    try infoButton(in: controller.view).sendActions(for: .primaryActionTriggered)
+    try control("About this clock", in: controller.view)
+      .sendActions(for: .primaryActionTriggered)
     while controller.presentedViewController == nil {
       try await Task.sleep(for: .milliseconds(10))
     }
@@ -217,14 +268,20 @@ struct ClockScreenTests {
         .flatMap(\.windows)
         .compactMap { $0.rootViewController as? ClockViewController }
       if let controller = controllers.first, controller.view.bounds.width > 0 {
+        // A test run that was cut short may have left its settings stored on the simulator.
+        if controller.settings != ClockSettings() {
+          controller.settings = ClockSettings()
+          controller.view.layoutIfNeeded()
+        }
         return controller
       }
       try await Task.sleep(for: .milliseconds(10))
     }
   }
 
-  private func infoButton(in screen: UIView) throws -> UIButton {
-    try #require(screen.subviews.compactMap { $0 as? UIButton }.first)
+  private func control(_ label: String, in screen: UIView) throws -> UIButton {
+    try #require(
+      screen.subviews.compactMap { $0 as? UIButton }.first { $0.accessibilityLabel == label })
   }
 
   private func readingView(in screen: UIView) throws -> ReadingView {
