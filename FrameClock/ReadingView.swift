@@ -4,14 +4,38 @@ import UIKit
 ///
 /// Rasterising digits this large takes longer than one 120 Hz refresh, so a label that redraws
 /// whenever a digit changes puts that frame on screen late. Swapping in a cached image is free.
+///
+/// The digits fill the view from edge to edge when the view has the shape of `aspectRatio`, so
+/// whoever lays the view out decides how much room to leave around them.
 final class ReadingView: UIView {
-  private static let referenceFontSize: CGFloat = 100
+  /// How far the digits reach above and below the baseline they stand on. Digits are much
+  /// shorter than a line of text in the same font, which also has to fit accents and
+  /// descenders, so the line height would reserve room the digits never use.
+  private struct Ink {
+    let aboveBaseline: CGFloat
+    let belowBaseline: CGFloat
 
-  /// Leaves a black margin around the digits so OCR never sees them touch the band.
-  private static let fillFraction: CGFloat = 0.9
+    var height: CGFloat { aboveBaseline + belowBaseline }
+
+    init(of font: UIFont) {
+      let line = CTLineCreateWithAttributedString(
+        NSAttributedString(string: ClockReading.alphabet, attributes: [.font: font]))
+      let bounds = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+      aboveBaseline = bounds.maxY
+      belowBaseline = -bounds.minY
+    }
+  }
+
+  private static let referenceFontSize: CGFloat = 100
 
   /// Fixed-width digits give every reading the same shape, so one sample fixes the layout.
   private static let sample = ClockReading.text(unixTenths: 0)
+
+  /// The width of a reading divided by its height.
+  static let aspectRatio: CGFloat = {
+    let size = readingSize(in: font(ofSize: referenceFontSize))
+    return size.width / size.height
+  }()
 
   private let cells = ReadingView.sample.map { _ in UIView() }
   private var glyphs: [Character: UIImage] = [:]
@@ -36,11 +60,14 @@ final class ReadingView: UIView {
 
   override func layoutSubviews() {
     super.layoutSubviews()
-    // An image cannot be rendered at zero size.
-    guard !bounds.isEmpty else { return }
+    // Each glyph is rounded up to whole points, which must not push the reading past the
+    // bounds, and an image cannot be rendered at zero size.
+    let available = CGSize(width: bounds.width - CGFloat(cells.count), height: bounds.height - 1)
+    guard available.width > 0, available.height > 0 else { return }
 
-    let font = Self.font(fitting: bounds.size)
-    let cellSizes = Self.sample.map { Self.glyphSize(of: $0, in: font) }
+    let font = Self.font(fitting: available)
+    let ink = Ink(of: font)
+    let cellSizes = Self.sample.map { Self.glyphSize(of: $0, in: font, ink: ink) }
     let width = cellSizes.reduce(0) { $0 + $1.width }
     var x = ((bounds.width - width) / 2).rounded()
     for (cell, size) in zip(cells, cellSizes) {
@@ -51,7 +78,9 @@ final class ReadingView: UIView {
     }
 
     glyphs = Dictionary(
-      uniqueKeysWithValues: ClockReading.alphabet.map { ($0, glyphImage(of: $0, in: font)) })
+      uniqueKeysWithValues: ClockReading.alphabet.map {
+        ($0, glyphImage(of: $0, in: font, ink: ink))
+      })
     showGlyphs()
   }
 
@@ -61,29 +90,43 @@ final class ReadingView: UIView {
     }
   }
 
-  private func glyphImage(of character: Character, in font: UIFont) -> UIImage {
+  private func glyphImage(of character: Character, in font: UIFont, ink: Ink) -> UIImage {
     let format = UIGraphicsImageRendererFormat(for: traitCollection)
     // White on transparent needs no wide colour; the default would double the memory.
     format.preferredRange = .standard
-    let size = Self.glyphSize(of: character, in: font)
+    let size = Self.glyphSize(of: character, in: font, ink: ink)
     return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+      // Text is drawn from the top of its line, which lies the font's ascent above the
+      // baseline. Shifting it up puts the top of the digits at the top of the image.
       (String(character) as NSString).draw(
-        at: .zero, withAttributes: [.font: font, .foregroundColor: UIColor.white])
+        at: CGPoint(x: 0, y: ink.aboveBaseline - font.ascender),
+        withAttributes: [.font: font, .foregroundColor: UIColor.white])
     }
   }
 
   /// Whole points, so a glyph image maps onto its cell pixel for pixel and stays sharp.
-  private static func glyphSize(of character: Character, in font: UIFont) -> CGSize {
-    let size = (String(character) as NSString).size(withAttributes: [.font: font])
-    return CGSize(width: size.width.rounded(.up), height: size.height.rounded(.up))
+  private static func glyphSize(of character: Character, in font: UIFont, ink: Ink) -> CGSize {
+    let width = (String(character) as NSString).size(withAttributes: [.font: font]).width
+    return CGSize(width: width.rounded(.up), height: ink.height.rounded(.up))
+  }
+
+  private static func readingSize(in font: UIFont) -> CGSize {
+    CGSize(
+      width: (sample as NSString).size(withAttributes: [.font: font]).width,
+      height: Ink(of: font).height)
   }
 
   private static func font(fitting size: CGSize) -> UIFont {
-    let sampleSize = (sample as NSString).size(withAttributes: [
-      .font: font(ofSize: referenceFontSize)
-    ])
-    let scale = min(size.width / sampleSize.width, size.height / sampleSize.height)
-    return font(ofSize: referenceFontSize * scale * fillFraction)
+    let reference = font(ofSize: referenceFontSize)
+    let estimate = font(ofSize: referenceFontSize * scale(fitting: reference, into: size))
+    // The system font spaces its glyphs more widely at small sizes, so a size scaled from the
+    // reference can come out too wide. Measuring the estimate itself corrects that.
+    return font(ofSize: estimate.pointSize * min(1, scale(fitting: estimate, into: size)))
+  }
+
+  private static func scale(fitting font: UIFont, into size: CGSize) -> CGFloat {
+    let readingSize = readingSize(in: font)
+    return min(size.width / readingSize.width, size.height / readingSize.height)
   }
 
   /// Fixed-width digits keep every reading the same width, so the text never shifts between

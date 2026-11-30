@@ -64,12 +64,13 @@ final class ClockViewController: UIViewController {
     // The band runs along the very edge of the screen, where the Dynamic Island covers a short
     // piece of it. Everything that has to be read stays clear of the island, in the safe area.
     borderView.frame = view.bounds
-    readingView.frame = borderView.innerFrame.intersection(
-      view.bounds.inset(by: view.safeAreaInsets))
+    let content = borderView.innerFrame.intersection(view.bounds.inset(by: view.safeAreaInsets))
+    readingView.frame =
+      ClockLayout(content: content, readingAspectRatio: ReadingView.aspectRatio).reading
 
     let inset = Self.infoButtonSize + Self.infoButtonMargin
     infoButton.frame = CGRect(
-      x: readingView.frame.maxX - inset, y: readingView.frame.maxY - inset,
+      x: content.maxX - inset, y: content.maxY - inset,
       width: Self.infoButtonSize, height: Self.infoButtonSize)
   }
 

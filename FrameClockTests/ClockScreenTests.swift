@@ -34,10 +34,9 @@ struct ClockScreenTests {
     let snapshot = try Snapshot(of: screen)
 
     let bandEdge = snapshot.pixel(x: Int(band.frame.minX) + 2, y: Int(band.frame.midY))
-    let digitAreaCorner = snapshot.pixel(
-      x: Int(reading.frame.minX) + 2, y: Int(reading.frame.minY) + 2)
+    let besideTheBand = snapshot.pixel(x: Int(band.innerFrame.minX) + 2, y: Int(band.frame.midY))
     #expect(bandEdge.isBlue || bandEdge.isOrange)
-    #expect(digitAreaCorner.isBlack)
+    #expect(besideTheBand.isBlack)
     #expect(snapshot.hasWhitePixel)
   }
 
@@ -58,7 +57,7 @@ struct ClockScreenTests {
     try await rotate(screen, toLandscape: landscape)
 
     try expectBandAlongTheEdgeAndReadingInTheSafeArea(of: screen)
-    #expect(try readingView(in: screen).frame != bandView(in: screen).innerFrame)
+    #expect(try content(of: screen) != bandView(in: screen).innerFrame)
   }
 
   @Test(.timeLimit(.minutes(1)))
@@ -116,19 +115,28 @@ struct ClockScreenTests {
     controller.view.layoutIfNeeded()
 
     let band = try bandView(in: controller.view)
-    // A view outside any window has no safe area insets.
     #expect(band.frame == controller.view.bounds)
-    #expect(try readingView(in: controller.view).frame == band.innerFrame)
+    // A view outside any window has no safe area insets.
+    #expect(try content(of: controller.view) == band.innerFrame)
+    #expect(try readingView(in: controller.view).frame == expectedReadingFrame(in: controller.view))
   }
 
   private func expectBandAlongTheEdgeAndReadingInTheSafeArea(of screen: UIView) throws {
-    let band = try bandView(in: screen)
     let reading = try readingView(in: screen)
-    let safeArea = screen.bounds.inset(by: screen.safeAreaInsets)
 
-    #expect(band.frame == screen.bounds)
-    #expect(reading.frame == band.innerFrame.intersection(safeArea))
+    #expect(try bandView(in: screen).frame == screen.bounds)
+    #expect(reading.frame == (try expectedReadingFrame(in: screen)))
     #expect(!reading.frame.isEmpty)
+  }
+
+  private func expectedReadingFrame(in screen: UIView) throws -> CGRect {
+    ClockLayout(content: try content(of: screen), readingAspectRatio: ReadingView.aspectRatio)
+      .reading
+  }
+
+  /// What the band and the safe area leave free.
+  private func content(of screen: UIView) throws -> CGRect {
+    try bandView(in: screen).innerFrame.intersection(screen.bounds.inset(by: screen.safeAreaInsets))
   }
 
   private func runningClockScreen() async throws -> UIView {
