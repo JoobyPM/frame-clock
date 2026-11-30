@@ -89,6 +89,9 @@ final class ClockViewController: UIViewController {
   }
 
   private func showInfo() {
-    present(UINavigationController(rootViewController: InfoViewController()), animated: true)
+    let panel = UINavigationController(rootViewController: InfoViewController())
+    // The default sheet on iPad is too short to show the links at the end of the text.
+    panel.modalPresentationStyle = .pageSheet
+    present(panel, animated: true)
   }
 }
