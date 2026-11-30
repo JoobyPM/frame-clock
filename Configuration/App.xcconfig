@@ -11,6 +11,10 @@ INFOPLIST_KEY_UIStatusBarHidden = YES
 // The clock is black on every device, so the launch screen and the info panel are dark too.
 INFOPLIST_KEY_UIUserInterfaceStyle = Dark
 
+// The app contains no encryption at all, which answers the export-compliance question that
+// App Store Connect would otherwise ask on every upload.
+INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO
+
 // iPadOS multitasking requires all four; the reading scales to whatever size the window has.
 INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
 INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
