@@ -3,7 +3,9 @@ import UIKit
 
 @testable import FrameClock
 
+/// Serialized because the tests share the one running app window, and one of them rotates it.
 @MainActor
+@Suite(.serialized)
 struct ClockScreenTests {
   @Test(.timeLimit(.minutes(1)))
   func runningAppShowsALiveReading() async throws {
@@ -20,16 +22,36 @@ struct ClockScreenTests {
   func runningAppDrawsWhiteDigitsOnBlackInsideAColouredBand() async throws {
     let screen = try await runningClockScreen()
     let reading = try readingView(in: screen)
+    let band = try bandView(in: screen)
     _ = try await nextReading(of: reading, differentFrom: "")
 
     let snapshot = try Snapshot(of: screen)
 
-    let bandEdge = snapshot.pixel(x: 2, y: Int(screen.bounds.midY))
+    let bandEdge = snapshot.pixel(x: Int(band.frame.minX) + 2, y: Int(band.frame.midY))
     let digitAreaCorner = snapshot.pixel(
       x: Int(reading.frame.minX) + 2, y: Int(reading.frame.minY) + 2)
     #expect(bandEdge.isBlue || bandEdge.isOrange)
     #expect(digitAreaCorner.isBlack)
     #expect(snapshot.hasWhitePixel)
+  }
+
+  @Test(
+    .enabled("the safe-area layout applies to iPhone only") {
+      await UIDevice.current.userInterfaceIdiom == .phone
+    },
+    .timeLimit(.minutes(1)),
+    arguments: [true, false])
+  func runningAppKeepsTheBandInsideTheSafeAreaOnIPhone(landscape: Bool) async throws {
+    let screen = try await runningClockScreen()
+    let band = try bandView(in: screen)
+    let reading = try readingView(in: screen)
+
+    try await rotate(screen, toLandscape: landscape)
+
+    let safeArea = screen.bounds.inset(by: screen.safeAreaInsets)
+    #expect(safeArea != screen.bounds)
+    #expect(band.frame == safeArea)
+    #expect(reading.frame == band.innerFrame)
   }
 
   @Test(arguments: [
@@ -38,15 +60,15 @@ struct ClockScreenTests {
     (1080.0, 810.0),
     (1180.0, 200.0),
   ])
-  func givesTheReadingAllTheSpaceInsideTheBand(width: Double, height: Double) throws {
+  func laysTheBandAroundTheClockFrameAndTheReadingInsideIt(width: Double, height: Double) throws {
     let controller = ClockViewController()
     controller.view.frame = CGRect(x: 0, y: 0, width: width, height: height)
     controller.view.layoutIfNeeded()
 
-    let reading = try readingView(in: controller.view)
-    let band = try #require(controller.view.subviews.compactMap { $0 as? SweepBorderView }.first)
+    let band = try bandView(in: controller.view)
+    // A view outside any window has no safe area insets, so the clock frame is its bounds.
     #expect(band.frame == controller.view.bounds)
-    #expect(reading.frame == band.innerFrame)
+    #expect(try readingView(in: controller.view).frame == band.innerFrame)
   }
 
   private func runningClockScreen() async throws -> UIView {
@@ -66,6 +88,10 @@ struct ClockScreenTests {
     try #require(screen.subviews.compactMap { $0 as? ReadingView }.first)
   }
 
+  private func bandView(in screen: UIView) throws -> SweepBorderView {
+    try #require(screen.subviews.compactMap { $0 as? SweepBorderView }.first)
+  }
+
   private func nextReading(of reading: ReadingView, differentFrom previous: String) async throws
     -> String
   {
@@ -73,5 +99,17 @@ struct ClockScreenTests {
       try await Task.sleep(for: .milliseconds(1))
     }
     return reading.text
+  }
+
+  private func rotate(_ screen: UIView, toLandscape landscape: Bool) async throws {
+    let scene = try #require(screen.window?.windowScene)
+    scene.requestGeometryUpdate(
+      .iOS(interfaceOrientations: landscape ? .landscapeRight : .portrait))
+    while (screen.bounds.width > screen.bounds.height) != landscape {
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    // The safe area settles with the rotation animation, not with the first bounds change.
+    try await Task.sleep(for: .seconds(1))
+    screen.layoutIfNeeded()
   }
 }

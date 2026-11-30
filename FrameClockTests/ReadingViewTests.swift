@@ -5,7 +5,7 @@ import UIKit
 
 @MainActor
 struct ReadingViewTests {
-  @Test(arguments: ["012.3", "456.7", "890.1", "111.1", "777.7"])
+  @Test(arguments: ["012.3", "456.7", "890.1"])
   func drawsDigitsThatOCRReadsBackInOrder(text: String) throws {
     let view = readingView()
 

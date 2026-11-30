@@ -21,8 +21,10 @@ final class SweepBorderView: UIView {
     frame.insetBy(dx: bandThickness, dy: bandThickness)
   }
 
+  /// Whole points, so the area inside the band starts on a pixel boundary and whatever is drawn
+  /// there stays sharp.
   private var bandThickness: CGFloat {
-    min(bounds.width, bounds.height) * Self.thicknessFraction
+    (min(bounds.width, bounds.height) * Self.thicknessFraction).rounded()
   }
 
   override init(frame: CGRect) {

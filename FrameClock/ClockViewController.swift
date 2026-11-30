@@ -23,8 +23,15 @@ final class ClockViewController: UIViewController {
 
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
-    borderView.frame = view.bounds
+    borderView.frame = ClockLayout.clockFrame(
+      in: view.bounds, safeAreaInsets: view.safeAreaInsets,
+      idiom: traitCollection.userInterfaceIdiom)
     readingView.frame = borderView.innerFrame
+  }
+
+  override func viewSafeAreaInsetsDidChange() {
+    super.viewSafeAreaInsetsDidChange()
+    view.setNeedsLayout()
   }
 
   @objc private func renderFrame(_ link: CADisplayLink) {
