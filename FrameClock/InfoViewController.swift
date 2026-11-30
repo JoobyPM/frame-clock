@@ -23,6 +23,18 @@ final class InfoViewController: UIViewController {
         + "finely than the digits do."
     ),
     (
+      "The QR code",
+      "In the settings you can put a QR code under the digits or show it in their place. It "
+        + "holds Unix time in whole seconds, written out in full, so a single frame tells the "
+        + "exact second it was filmed. Its last three digits are the seconds that the digits "
+        + "show."
+    ),
+    (
+      "The date",
+      "The settings can also write today's date at the top of the clock, as year, month and "
+        + "day in the time zone of this device."
+    ),
+    (
       "Accuracy",
       "The clock follows this device's own clock, which the system keeps in step over the "
         + "network. Every refresh of the display shows the time at which that picture appears "
@@ -31,7 +43,7 @@ final class InfoViewController: UIViewController {
     (
       "Privacy",
       "Frame Clock collects no data. It has no accounts, no ads and no analytics, and it never "
-        + "uses the network."
+        + "uses the network. Your settings are kept on this device and nowhere else."
     ),
   ]
 

@@ -39,6 +39,35 @@
         clockwise along the middle of the band, and divide by the length of the whole loop. A
         leading edge half-way round means half a second.
       </dd>
+      <dt>The QR code</dt>
+      <dd>
+        Optional. It holds Unix time in whole seconds, written out in full, such as
+        <code>1796067947</code>. One frame is enough to tell the exact second it was filmed, and
+        the last three digits are the seconds that the digits show. It changes in the same
+        picture as the digits do.
+      </dd>
+      <dt>The date</dt>
+      <dd>
+        Optional. Today's date at the top of the clock, as year, month and day, such as
+        <code>2026-11-30</code>, in the time zone of your device.
+      </dd>
+    </dl>
+
+    <h2>Settings</h2>
+    <p>
+      Tap the screen, then tap the gear button that appears in the corner. Every choice applies at
+      once and is kept for the next time you open the app.
+    </p>
+    <dl>
+      <dt>Show</dt>
+      <dd>
+        The digits alone, the digits with the QR code under them, or the QR code alone, as large
+        as the screen allows. Under the digits the code takes the room they leave free. Where
+        that is too little for a code that a camera can still read, the digits become a little
+        smaller to make room.
+      </dd>
+      <dt>Date</dt>
+      <dd>Writes the date at the top of the clock.</dd>
     </dl>
 
     <h2>Questions</h2>
@@ -65,6 +94,17 @@
         Yes. Text recognition reads the digits in nearly every frame. Restrict it to digits, take
         the four digits it finds, and drop any frame whose reading does not continue the sequence
         of its neighbours. If the device nearly fills the picture, scale the picture down first.
+        Any QR reader decodes the QR code. The code carries its own error correction, so a reader
+        returns a wrong second far more rarely than text recognition misreads a digit.
+      </dd>
+      <dt>Why is the QR code black on white when the rest is white on black?</dt>
+      <dd>
+        Some QR readers only accept a dark code on a light ground, with clear space around it.
+      </dd>
+      <dt>Why does the band disappear behind the Dynamic Island of my iPhone?</dt>
+      <dd>
+        The band runs along the very edge of the screen, and the Dynamic Island covers a short
+        piece of it. The digits, the QR code and the date always stay clear of the island.
       </dd>
       <dt>Will the screen switch off?</dt>
       <dd>No. The screen stays awake for as long as Frame Clock is open.</dd>

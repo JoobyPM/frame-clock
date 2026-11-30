@@ -6,11 +6,14 @@ no tracking.
 
 ![Frame Clock on an iPad](AppStore/screenshots/ipad-pro-13-inch-m5/1-clock.png)
 
-Each frame carries two things:
+Each frame carries:
 
 - large white digits `SSS.d` on black, which a person or OCR can read to a tenth of a second;
 - a coloured band around the screen that sweeps once per second, whose leading edge shows the
-  fraction of the second down to one refresh of the display.
+  fraction of the second down to one refresh of the display;
+- if switched on, a QR code of the full Unix time in seconds, and today's date.
+
+![Frame Clock with the QR code and the date](AppStore/screenshots/ipad-pro-13-inch-m5/2-qr-code.png)
 
 Help for people who use the app is on the [support page](https://joobypm.github.io/frame-clock/).
 The rest of this file is for people who work on it.
@@ -21,6 +24,23 @@ The rest of this file is for people who work on it.
   second, truncated.
 - To recover full Unix time from a reading `r`, given a rough time `t` that is right to within
   500 s: `r + 1000 * round((t - r) / 1000)`.
+
+## The QR code and the date
+
+Both are off until switched on in the settings, behind the gear button that a tap on the screen
+brings up. The settings are kept in the app's user defaults under the keys `face` (`digits`,
+`digitsAndQRCode` or `qrCode`) and `showsDate`.
+
+- The QR code holds Unix time in whole seconds as decimal digits, such as `1796067947`. Its last
+  three digits are `SSS`. It changes in the same frame as the digits.
+- A message this short fits the smallest size of QR code (21 by 21 modules) at the strongest
+  level of error correction, which keeps the modules as large as possible. The code is black on
+  a white tile with at least four modules of clear space, because some readers accept nothing
+  else.
+- Under the digits, the code takes the room they leave free and the digits keep their size.
+  Where that would leave the code less than 40% of the height, the digits shrink to make room.
+  That happens, for example, on an iPhone 18 Pro held sideways with the date switched on.
+- The date is written as `YYYY-MM-DD` in the device's time zone and changes at local midnight.
 
 ## The band
 
@@ -55,6 +75,8 @@ The rest of this file is for people who work on it.
 
 ## Reading it back
 
+- Any QR reader decodes the QR code. It gives the whole second without OCR, and its error
+  correction makes a wrong result far rarer than a misread digit.
 - General-purpose OCR reads the digits correctly in about 99 to 100% of frames, not in all of
   them. Typical misses are `0` read as the letter `o`, `7` read as `/`, and the reading split in
   two at the decimal point.
@@ -74,6 +96,9 @@ Requires Xcode 27 and `jq`.
 | `make screenshots` | Regenerates the App Store screenshots from the running app.              |
 | `make archive`     | Builds the signed release archive.                                       |
 | `make upload`      | Archives and sends the build to App Store Connect, where it appears under TestFlight. Raise `CURRENT_PROJECT_VERSION` first: a build number can be used once. |
+
+To start the app with given settings, whatever is stored, pass them as launch arguments, for
+example `-face digitsAndQRCode -showsDate YES`. `make screenshots` does this.
 
 To run the app on a device, open `FrameClock.xcodeproj` in Xcode, select the device as the
 destination and press Run. Signing uses the team in `Configuration/Project.xcconfig`; change

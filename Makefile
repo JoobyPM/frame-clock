@@ -42,9 +42,10 @@ coverage: test
 
 check: lint coverage
 
-# Each attachment is named "<shot>_0_<uuid>.png"; it is filed as <device>/<shot>.png.
+# Each attachment is named "<shot>_0_<uuid>.png"; it is filed as <device>/<shot>.png. The old
+# pictures are deleted first, so that a shot that was renamed or dropped does not stay behind.
 screenshots:
-	rm -rf $(SCREENSHOT_BUNDLE) $(SCREENSHOT_EXPORT)
+	rm -rf $(SCREENSHOT_BUNDLE) $(SCREENSHOT_EXPORT) $(SCREENSHOT_DIR)
 	xcodebuild test -quiet \
 		-project $(PROJECT) \
 		-scheme $(SCREENSHOT_SCHEME) \

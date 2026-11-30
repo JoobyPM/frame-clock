@@ -23,9 +23,9 @@ struct InfoViewControllerTests {
   func explainsTheReadingAndStatesThatNoDataIsCollected() throws {
     let text = try infoText().string
 
-    #expect(text.contains("digits"))
-    #expect(text.contains("band"))
-    #expect(text.contains("collects no data"))
+    for phrase in ["The digits", "The band", "The QR code", "The date", "collects no data"] {
+      #expect(text.contains(phrase), "\(phrase)")
+    }
   }
 
   // The simulator shares the Mac's file system, so the test can see the pages the repo publishes.

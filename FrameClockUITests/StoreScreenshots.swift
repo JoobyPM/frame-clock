@@ -11,7 +11,6 @@ final class StoreScreenshots: XCTestCase {
     continueAfterFailure = false
     // The clock is made to stand in a camera shot, which is nearly always landscape.
     XCUIDevice.shared.orientation = .landscapeLeft
-    app.launch()
   }
 
   override func tearDown() async throws {
@@ -20,24 +19,54 @@ final class StoreScreenshots: XCTestCase {
   }
 
   func testClock() {
-    XCTAssertTrue(infoButton.waitForExistence(timeout: 10))
-    // The store image should show what a recording shows: the clock and nothing else.
-    XCTAssertTrue(infoButton.waitForNonExistence(timeout: 10))
-    // The button stops existing when its fade-out starts, so let the fade finish.
-    XCTAssertEqual(XCTWaiter.wait(for: [expectation(description: "fade")], timeout: 1), .timedOut)
+    launch(face: "digits", showsDate: false)
 
+    waitForTheControlsToFade()
     capture("1-clock")
   }
 
+  func testQRCode() {
+    launch(face: "digitsAndQRCode", showsDate: true)
+
+    waitForTheControlsToFade()
+    capture("2-qr-code")
+  }
+
+  func testSettings() {
+    launch(face: "digitsAndQRCode", showsDate: true)
+
+    app.buttons["Settings"].tap()
+
+    XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
+    XCTAssertTrue(app.staticTexts["Digits and QR Code"].exists)
+    XCTAssertTrue(app.switches["Date"].exists)
+    waitForTheControlsToFade()
+    capture("3-settings")
+  }
+
   func testInfoPanel() {
-    XCTAssertTrue(infoButton.waitForExistence(timeout: 10))
+    launch(face: "digits", showsDate: false)
 
     infoButton.tap()
 
     XCTAssertTrue(app.navigationBars["Frame Clock"].waitForExistence(timeout: 10))
     XCTAssertTrue(app.links["Privacy Policy"].exists)
     XCTAssertTrue(app.links["Help and Support"].exists)
-    capture("2-info")
+    capture("4-info")
+  }
+
+  /// Launch arguments of this form override the stored settings, so every picture shows the
+  /// same thing whatever was last chosen on the simulator.
+  private func launch(face: String, showsDate: Bool) {
+    app.launchArguments = ["-face", face, "-showsDate", showsDate ? "YES" : "NO"]
+    app.launch()
+    XCTAssertTrue(infoButton.waitForExistence(timeout: 10))
+  }
+
+  /// The store image should show what a recording shows: the clock without its controls. They
+  /// hide four seconds after the launch, whether or not a panel has been opened over them.
+  private func waitForTheControlsToFade() {
+    XCTAssertEqual(XCTWaiter.wait(for: [expectation(description: "fade")], timeout: 6), .timedOut)
   }
 
   /// The screenshot's pixels are always in the device's portrait and only its orientation flag

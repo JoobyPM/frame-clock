@@ -5,12 +5,15 @@ Put it in the shot while you record. Afterwards every frame of the video carries
 WHAT YOU SEE
 • Large white digits on black: seconds and tenths of a second, readable from across a room and by text recognition software.
 • A coloured band around the screen that works as a second hand. Each second a new colour sweeps once around the edge. The position of its leading edge shows the fraction of the second, in steps as fine as one refresh of the display.
+• If you want it, a QR code that holds the full Unix time in seconds. Any QR reader gets the exact second out of a single frame.
+• If you want it, today's date at the top.
 
 MADE FOR MEASURING
 • The clock is redrawn on every refresh of the display and shows the time at which that picture appears on the screen.
 • Blue and orange alternate every second, so neighbouring seconds are never confused.
 • The screen stays awake for as long as the app is open.
-• It works in portrait and landscape and fills whatever screen it is given.
+• The digits, the band and the QR code all change in the same picture, so they never disagree.
+• It works in portrait and landscape and fills the screen right to its edge.
 
 GOOD FOR
 • Measuring the delay of a video stream, a TV or a monitor
@@ -22,4 +25,4 @@ GOOD FOR
 NOTHING ELSE
 No ads. No accounts. No analytics. No in-app purchases. Frame Clock collects no data and never uses the network.
 
-Tap the screen, then the info button, for a short explanation of how to read the clock.
+Tap the screen, then the gear button to choose what the clock shows, or the info button for a short explanation of how to read it.
