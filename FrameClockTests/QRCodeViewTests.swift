@@ -3,14 +3,14 @@ import UIKit
 
 @testable import FrameClock
 
-/// In a 310-point tile each module of the code is 10 points wide: the code is 21 modules across,
-/// drawn with a border of one more on each side, inside the 4 modules of clear space. The code
-/// itself therefore starts 50 points in from the top left.
+/// In a 290-point view each module of the code is 10 points wide: the code is 21 modules across
+/// and has 4 modules of clear space on every side. The code itself therefore starts 40 points
+/// in from the top left.
 @MainActor
 struct QRCodeViewTests {
   private static let clearSpace = 40
   private static let codeModules: CGFloat = 23
-  private static let tileModules: CGFloat = 31
+  private static let tileModules: CGFloat = 29
 
   @Test(arguments: [UIUserInterfaceStyle.dark, .light])
   func drawsACodeThatAReaderDecodesToTheMessage(style: UIUserInterfaceStyle) throws {
@@ -32,32 +32,49 @@ struct QRCodeViewTests {
     view.message = "1764517740"
 
     let snapshot = try Snapshot(of: view)
-    let pixels = (0..<310).flatMap { y in (0..<310).map { x in (x, y) } }
+    let pixels = (0..<290).flatMap { y in (0..<290).map { x in (x, y) } }
+    // The snapshot blends each module into its neighbours, which the screen does not, so the
+    // probes keep half a module away from the code.
     let inClearSpace = pixels.filter { x, y in
-      min(x, y) < Self.clearSpace || max(x, y) >= 310 - Self.clearSpace
+      min(x, y) < Self.clearSpace - 5 || max(x, y) >= 290 - Self.clearSpace + 5
     }
     let isGround: (Snapshot.Pixel) -> Bool = { style == .dark ? $0.isBlack : $0.isWhite }
     let isModule: (Snapshot.Pixel) -> Bool = { style == .dark ? $0.isWhite : $0.isBlack }
     #expect(inClearSpace.allSatisfy { isGround(snapshot.pixel(x: $0, y: $1)) })
     #expect(pixels.contains { isModule(snapshot.pixel(x: $0, y: $1)) })
     // The corner of the code is always the corner of a finder pattern, which is a module.
-    #expect(isModule(snapshot.pixel(x: 55, y: 55)))
+    #expect(isModule(snapshot.pixel(x: 45, y: 45)))
+  }
+
+  @Test
+  func tellsHowMuchClearSpaceTheCodeHasForItsSide() throws {
+    let view = codeView(style: .light)
+
+    view.message = "1764517740"
+
+    // 40 points of clear space on each side of a code of 210.
+    #expect(abs(QRCodeView.clearSpace - 40.0 / 210) < 0.0001)
+    let snapshot = try Snapshot(of: view)
+    #expect(snapshot.pixel(x: 35, y: 45).isWhite)
+    #expect(snapshot.pixel(x: 45, y: 45).isBlack)
+    #expect(snapshot.pixel(x: 244, y: 45).isBlack)
+    #expect(snapshot.pixel(x: 255, y: 45).isWhite)
   }
 
   @Test
   func redrawsTheCodeWhenTheAppearanceChanges() throws {
     let view = codeView(style: .dark)
     view.message = "1764517740"
-    #expect(try Snapshot(of: view).pixel(x: 55, y: 55).isWhite)
+    #expect(try Snapshot(of: view).pixel(x: 45, y: 45).isWhite)
 
     view.overrideUserInterfaceStyle = .light
     view.updateTraitsIfNeeded()
 
-    #expect(try Snapshot(of: view).pixel(x: 55, y: 55).isBlack)
+    #expect(try Snapshot(of: view).pixel(x: 45, y: 45).isBlack)
     #expect(try Snapshot(of: view).qrCodeMessages() == ["1764517740"])
   }
 
-  @Test(arguments: [(310.0, 310.0), (133.0, 133.0), (301.0, 200.0), (95.5, 400.0)])
+  @Test(arguments: [(290.0, 290.0), (133.0, 133.0), (301.0, 200.0), (95.5, 400.0)])
   func drawsEveryModuleOnTheSameWholeNumberOfPixels(width: Double, height: Double) throws {
     let view = codeView(width: width, height: height)
 
@@ -87,11 +104,11 @@ struct QRCodeViewTests {
     view.message = String(repeating: "7", count: 8000)
 
     let snapshot = try Snapshot(of: view)
-    #expect((0..<310).allSatisfy { snapshot.pixel(x: $0, y: $0).isWhite })
+    #expect((0..<290).allSatisfy { snapshot.pixel(x: $0, y: $0).isWhite })
   }
 
   private func codeView(
-    width: Double = 310, height: Double = 310, style: UIUserInterfaceStyle = .dark
+    width: Double = 290, height: Double = 290, style: UIUserInterfaceStyle = .dark
   ) -> QRCodeView {
     let view = QRCodeView(frame: CGRect(x: 0, y: 0, width: width, height: height))
     view.overrideUserInterfaceStyle = style

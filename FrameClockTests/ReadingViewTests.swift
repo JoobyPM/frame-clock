@@ -135,7 +135,8 @@ struct ReadingViewTests {
     let view = ReadingView(
       frame: ClockLayout(
         content: screen.bounds, settings: ClockSettings(),
-        readingAspectRatio: ReadingView.aspectRatio(of: sample)
+        readingAspectRatio: ReadingView.aspectRatio(of: sample),
+        qrCodeClearSpace: QRCodeView.clearSpace
       ).reading ?? .zero)
     view.sample = sample
     screen.addSubview(view)

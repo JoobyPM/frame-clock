@@ -2,10 +2,23 @@ import CoreImage.CIFilterBuiltins
 import UIKit
 
 /// A QR code of a short message, in the colours of the clock: light on dark in the dark
-/// appearance, dark on light in the light one.
+/// appearance, dark on light in the light one. The code stands in the middle of the view with
+/// clear space all round it.
 final class QRCodeView: UIView {
   /// The clear space the QR standard asks for on every side of a code, in modules.
   private static let clearSpaceModules = 4
+
+  /// The image the system makes of a code already has this much of it on every side.
+  private static let clearSpaceModulesInImage = 1
+
+  /// The side of the smallest QR code there is, in modules. The message of the clock, ten
+  /// digits, fits it.
+  private static let smallestCodeModules = 21
+
+  /// The clear space on every side of the code as a fraction of the side of the code, for a
+  /// message that fits the smallest code. Whoever lays the view out needs it to make the view
+  /// as much larger than the code is meant to be.
+  static let clearSpace = CGFloat(clearSpaceModules) / CGFloat(smallestCodeModules)
 
   /// The strongest of the four levels: a reader can lose 30% of the code and still read it.
   private static let correctionLevel = "H"
@@ -56,7 +69,8 @@ final class QRCodeView: UIView {
     // Every module covers the same whole number of pixels, so all of them are equally wide
     // and sharp. The tile around the code only gets wider for it.
     let scale = traitCollection.displayScale
-    let tileModules = CGFloat(code.width + 2 * Self.clearSpaceModules)
+    let tileModules = CGFloat(
+      code.width + 2 * (Self.clearSpaceModules - Self.clearSpaceModulesInImage))
     let modulePixels = (min(bounds.width, bounds.height) * scale / tileModules).rounded(.down)
     let sidePixels = CGFloat(code.width) * modulePixels
     codeView.frame = CGRect(

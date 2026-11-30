@@ -130,7 +130,8 @@ final class ClockViewController: UIViewController {
     readingView.sample = sample
     let layout = ClockLayout(
       content: content, settings: settings,
-      readingAspectRatio: ReadingView.aspectRatio(of: sample))
+      readingAspectRatio: ReadingView.aspectRatio(of: sample),
+      qrCodeClearSpace: QRCodeView.clearSpace)
     place(readingView, in: layout.reading)
     place(qrCodeView, in: layout.qrCode)
     place(dateLabel, in: layout.date)

@@ -160,9 +160,11 @@ struct ClockScreenTests {
     #expect(code.isHidden || code.frame == layout.qrCode)
     #expect(!(reading.isHidden && code.isHidden))
     if face == .digitsAndQRCode {
-      #expect(
+      // The frame of the code includes its clear space, which begins where the digits end.
+      let isBesideOrBelow =
         position == .right
-          ? code.frame.minX > reading.frame.maxX : code.frame.minY > reading.frame.maxY)
+        ? code.frame.minX >= reading.frame.maxX : code.frame.minY >= reading.frame.maxY
+      #expect(isBesideOrBelow)
     }
   }
 
@@ -187,19 +189,19 @@ struct ClockScreenTests {
     try #require(screen.window).updateTraitsIfNeeded()
     screen.layoutIfNeeded()
 
-    // The label is read between two looks at the clock, in case the minute ends in between.
-    var shown = ""
-    var expected = ""
-    repeat {
-      _ = try await nextReading(of: try readingView(in: screen), differentFrom: "")
-      expected = dateAndTimeNow()
-      shown = try #require(label.text)
-    } while expected != dateAndTimeNow()
+    _ = try await nextReading(of: try readingView(in: screen), differentFrom: "")
+    let shown = try #require(label.text)
     let recognized = try Snapshot(of: screen).recognizedText()
+    // The clock shows the time at which its picture reaches the screen, a moment from now, so
+    // around the end of a minute the label may be on either side of it.
+    let aroundNow = [-1.0, 1.0].map {
+      ClockReading.dateAndTime(
+        unixTime: Date().timeIntervalSince1970 + $0, timeZone: .current, locale: .current)
+    }
 
     #expect(!label.isHidden)
     #expect(label.frame == (try expectedLayout(in: screen, settings: settings).date))
-    #expect(shown == expected)
+    #expect(aroundNow.contains(shown))
     // Recognised in full, so the label has not cut the text short.
     #expect(recognized.joined().filter(\.isNumber).contains(shown.filter(\.isNumber)))
   }
@@ -341,11 +343,6 @@ struct ClockScreenTests {
     ClockViewController(defaults: defaults, cloud: nil, notifications: NotificationCenter())
   }
 
-  private func dateAndTimeNow() -> String {
-    ClockReading.dateAndTime(
-      unixTime: Date().timeIntervalSince1970, timeZone: .current, locale: .current)
-  }
-
   private func expectedReadingFrame(in screen: UIView) throws -> CGRect {
     try #require(try expectedLayout(in: screen, settings: ClockSettings()).reading)
   }
@@ -353,7 +350,8 @@ struct ClockScreenTests {
   private func expectedLayout(in screen: UIView, settings: ClockSettings) throws -> ClockLayout {
     ClockLayout(
       content: try content(of: screen), settings: settings,
-      readingAspectRatio: ReadingView.aspectRatio(of: ClockReading.sample(of: settings.format)))
+      readingAspectRatio: ReadingView.aspectRatio(of: ClockReading.sample(of: settings.format)),
+      qrCodeClearSpace: QRCodeView.clearSpace)
   }
 
   /// What the band and the safe area leave free.
