@@ -13,12 +13,26 @@ struct ClockLayout: Equatable {
   /// about this size a camera across the room no longer resolves the modules of the code.
   private static let minimumQRCodeShare: CGFloat = 0.4
 
+  /// The height of the date, as a fraction of the short side.
+  private static let dateHeightFraction: CGFloat = 0.1
+
+  let date: CGRect?
   let reading: CGRect?
   let qrCode: CGRect?
 
   init(content: CGRect, settings: ClockSettings, readingAspectRatio: CGFloat) {
-    let free = content.insetBy(
+    let shortSide = min(content.width, content.height)
+    let gap = shortSide * Self.gapFraction
+    var free = content.insetBy(
       dx: content.width * Self.marginFraction, dy: content.height * Self.marginFraction)
+
+    if settings.showsDate {
+      let height = shortSide * Self.dateHeightFraction
+      date = Self.frame(width: free.width, height: height, centredAcross: free, top: free.minY)
+      free = free.divided(atDistance: height + gap, from: .minYEdge).remainder
+    } else {
+      date = nil
+    }
     let fullReadingHeight = min(free.width / readingAspectRatio, free.height)
 
     switch settings.face {
@@ -35,7 +49,6 @@ struct ClockLayout: Equatable {
     case .digitsAndQRCode:
       // The digits keep their full size and the code takes the room that is left under them.
       // Only where that is too little for a code that can be scanned do the digits give way.
-      let gap = min(content.width, content.height) * Self.gapFraction
       let side = min(
         free.width,
         max(free.height - gap - fullReadingHeight, free.height * Self.minimumQRCodeShare))

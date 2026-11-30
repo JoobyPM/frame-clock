@@ -21,6 +21,13 @@ enum ClockReading {
     String(Int(unixTime.rounded(.down)))
   }
 
+  /// The calendar date in the given time zone as year, month and day, like `2025-11-30`: the
+  /// same digits in the same order whatever the language and calendar of the device.
+  static func date(unixTime: TimeInterval, timeZone: TimeZone) -> String {
+    Date(timeIntervalSince1970: unixTime)
+      .formatted(Date.ISO8601FormatStyle(timeZone: timeZone).year().month().day())
+  }
+
   static func text(unixTenths: Int) -> String {
     precondition(unixTenths >= 0, "Unix time before 1970 has no SSS.d reading")
     let seconds = unixTenths / tenthsPerSecond % secondsModulus

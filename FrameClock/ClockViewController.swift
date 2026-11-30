@@ -13,6 +13,7 @@ final class ClockViewController: UIViewController {
   private let borderView = SweepBorderView()
   private let readingView = ReadingView()
   private let qrCodeView = QRCodeView()
+  private let dateLabel = UILabel()
   private let infoButton = UIButton(configuration: .plain())
   private var controlsHiding: Task<Void, Never>?
 
@@ -36,6 +37,9 @@ final class ClockViewController: UIViewController {
     view.addSubview(borderView)
     view.addSubview(readingView)
     view.addSubview(qrCodeView)
+    dateLabel.textColor = .white
+    dateLabel.textAlignment = .center
+    view.addSubview(dateLabel)
 
     infoButton.configuration?.image = UIImage(systemName: "info.circle")
     infoButton.configuration?.preferredSymbolConfigurationForImage = .init(pointSize: 28)
@@ -77,6 +81,10 @@ final class ClockViewController: UIViewController {
       content: content, settings: settings, readingAspectRatio: ReadingView.aspectRatio)
     place(readingView, in: layout.reading)
     place(qrCodeView, in: layout.qrCode)
+    place(dateLabel, in: layout.date)
+    if let date = layout.date {
+      dateLabel.font = .clockDigits(lineHeight: date.height)
+    }
 
     let inset = Self.infoButtonSize + Self.infoButtonMargin
     infoButton.frame = CGRect(
@@ -98,9 +106,10 @@ final class ClockViewController: UIViewController {
     let frame = FrameTiming(timestamp: link.timestamp, targetTimestamp: link.targetTimestamp)
     let unixTime = frame.unixPresentationTime(
       wallClockNow: Date().timeIntervalSince1970, mediaTimeNow: CACurrentMediaTime())
-    // All three change in the same frame, so a camera never sees them disagree.
+    // All of them change in the same frame, so a camera never sees them disagree.
     readingView.text = ClockReading.text(unixTime: unixTime)
     qrCodeView.message = ClockReading.wholeSeconds(unixTime: unixTime)
+    dateLabel.text = ClockReading.date(unixTime: unixTime, timeZone: .current)
     borderView.show(SecondSweep(unixTime: unixTime))
   }
 

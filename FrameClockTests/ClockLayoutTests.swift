@@ -60,18 +60,50 @@ struct ClockLayoutTests {
     #expect(layout.reading == CGRect(x: 108, y: 20, width: 784, height: 196))
   }
 
+  /// The date takes a strip a tenth of the short side high at the top, and the face is laid
+  /// out in what is left below the strip and a gap.
+  @Test(arguments: [
+    (
+      ClockSettings.Face.digits,
+      CGRect(x: 100, y: 350, width: 1800, height: 450) as CGRect?, nil as CGRect?
+    ),
+    (.qrCode, nil, CGRect(x: 625, y: 200, width: 750, height: 750)),
+    (
+      .digitsAndQRCode,
+      CGRect(x: 200, y: 200, width: 1600, height: 400),
+      CGRect(x: 850, y: 650, width: 300, height: 300)
+    ),
+  ])
+  func putsTheDateAboveTheFace(face: ClockSettings.Face, reading: CGRect?, qrCode: CGRect?) {
+    let layout = layout(
+      CGRect(x: 0, y: 0, width: 2000, height: 1000), face: face, showsDate: true)
+
+    #expect(layout.date == CGRect(x: 100, y: 50, width: 1800, height: 100))
+    #expect(layout.reading == reading)
+    #expect(layout.qrCode == qrCode)
+  }
+
   @Test(arguments: ClockSettings.Face.allCases)
-  func putsFramesOnWholePoints(face: ClockSettings.Face) {
+  func leavesOutTheDateUnlessItIsWanted(face: ClockSettings.Face) {
+    #expect(layout(CGRect(x: 0, y: 0, width: 2000, height: 1000), face: face).date == nil)
+  }
+
+  @Test(arguments: ClockSettings.Face.allCases, [true, false])
+  func putsFramesOnWholePoints(face: ClockSettings.Face, showsDate: Bool) {
     let layout = ClockLayout(
       content: CGRect(x: 0.5, y: 0.25, width: 333, height: 777),
-      settings: ClockSettings(face: face), readingAspectRatio: 3.7)
+      settings: ClockSettings(face: face, showsDate: showsDate), readingAspectRatio: 3.7)
 
-    for frame in [layout.reading, layout.qrCode].compactMap({ $0 }) {
+    for frame in [layout.date, layout.reading, layout.qrCode].compactMap({ $0 }) {
       #expect(frame == frame.integral)
     }
   }
 
-  private func layout(_ content: CGRect, face: ClockSettings.Face) -> ClockLayout {
-    ClockLayout(content: content, settings: ClockSettings(face: face), readingAspectRatio: 4)
+  private func layout(
+    _ content: CGRect, face: ClockSettings.Face, showsDate: Bool = false
+  ) -> ClockLayout {
+    ClockLayout(
+      content: content, settings: ClockSettings(face: face, showsDate: showsDate),
+      readingAspectRatio: 4)
   }
 }

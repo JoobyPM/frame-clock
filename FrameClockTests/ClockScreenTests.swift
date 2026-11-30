@@ -97,6 +97,31 @@ struct ClockScreenTests {
     #expect(!(reading.isHidden && code.isHidden))
   }
 
+  @Test(.timeLimit(.minutes(1)), arguments: ClockSettings.Face.allCases)
+  func runningAppShowsTodaysDateAboveTheFaceWhenAsked(face: ClockSettings.Face) async throws {
+    let controller = try await runningClockController()
+    let screen: UIView = controller.view
+    let label = try #require(screen.subviews.compactMap { $0 as? UILabel }.first)
+    #expect(label.isHidden)
+
+    let settings = ClockSettings(face: face, showsDate: true)
+    controller.settings = settings
+    defer { controller.settings = ClockSettings() }
+    screen.layoutIfNeeded()
+    _ = try await nextReading(of: try readingView(in: screen), differentFrom: "")
+
+    // Either side of the moment the label is read, in case midnight falls in between.
+    let before = ClockReading.date(unixTime: Date().timeIntervalSince1970, timeZone: .current)
+    let shown = try #require(label.text)
+    let recognized = try Snapshot(of: screen).recognizedText()
+    let after = ClockReading.date(unixTime: Date().timeIntervalSince1970 + 1, timeZone: .current)
+
+    #expect(!label.isHidden)
+    #expect(label.frame == (try expectedLayout(in: screen, settings: settings).date))
+    #expect([before, after].contains(shown))
+    #expect(recognized.contains(shown))
+  }
+
   @Test(.timeLimit(.minutes(1)))
   func runningAppRoundsTheBandLikeTheCornersOfTheScreen() async throws {
     let screen = try await runningClockScreen()

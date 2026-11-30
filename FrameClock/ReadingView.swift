@@ -33,7 +33,7 @@ final class ReadingView: UIView {
 
   /// The width of a reading divided by its height.
   static let aspectRatio: CGFloat = {
-    let size = readingSize(in: font(ofSize: referenceFontSize))
+    let size = readingSize(in: .clockDigits(ofSize: referenceFontSize))
     return size.width / size.height
   }()
 
@@ -117,21 +117,16 @@ final class ReadingView: UIView {
   }
 
   private static func font(fitting size: CGSize) -> UIFont {
-    let reference = font(ofSize: referenceFontSize)
-    let estimate = font(ofSize: referenceFontSize * scale(fitting: reference, into: size))
+    let reference = UIFont.clockDigits(ofSize: referenceFontSize)
+    let estimate = UIFont.clockDigits(
+      ofSize: referenceFontSize * scale(fitting: reference, into: size))
     // The system font spaces its glyphs more widely at small sizes, so a size scaled from the
     // reference can come out too wide. Measuring the estimate itself corrects that.
-    return font(ofSize: estimate.pointSize * min(1, scale(fitting: estimate, into: size)))
+    return .clockDigits(ofSize: estimate.pointSize * min(1, scale(fitting: estimate, into: size)))
   }
 
   private static func scale(fitting font: UIFont, into size: CGSize) -> CGFloat {
     let readingSize = readingSize(in: font)
     return min(size.width / readingSize.width, size.height / readingSize.height)
-  }
-
-  /// Fixed-width digits keep every reading the same width, so the text never shifts between
-  /// frames; the proportional system face avoids the slashed zero of monospaced fonts.
-  private static func font(ofSize size: CGFloat) -> UIFont {
-    .monospacedDigitSystemFont(ofSize: size, weight: .medium)
   }
 }

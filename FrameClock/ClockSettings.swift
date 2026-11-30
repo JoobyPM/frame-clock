@@ -7,4 +7,5 @@ struct ClockSettings: Equatable {
   }
 
   var face = Face.digits
+  var showsDate = false
 }
