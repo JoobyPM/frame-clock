@@ -13,8 +13,14 @@ struct ClockLayout: Equatable {
   /// its modules do not become too fine to film. The value is a judgement, not a measured limit.
   private static let minimumQRCodeShare: CGFloat = 0.4
 
-  /// The height of the date, as a fraction of the short side.
-  private static let dateHeightFraction: CGFloat = 0.1
+  /// The height of the line with the date, as a fraction of the short side.
+  private static func dateHeightFraction(of size: ClockSettings.DateSize) -> CGFloat {
+    switch size {
+    case .small: 0.07
+    case .medium: 0.1
+    case .large: 0.14
+    }
+  }
 
   let date: CGRect?
   let reading: CGRect?
@@ -27,7 +33,7 @@ struct ClockLayout: Equatable {
       dx: content.width * Self.marginFraction, dy: content.height * Self.marginFraction)
 
     if settings.showsDate {
-      let height = shortSide * Self.dateHeightFraction
+      let height = shortSide * Self.dateHeightFraction(of: settings.dateSize)
       date = Self.wholePoints(x: free.minX, y: free.minY, width: free.width, height: height)
       free = free.divided(atDistance: height + gap, from: .minYEdge).remainder
     } else {

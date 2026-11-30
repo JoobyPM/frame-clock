@@ -15,6 +15,12 @@ struct ClockSettings: Equatable {
     case right
   }
 
+  enum DateSize: String, CaseIterable {
+    case small
+    case medium
+    case large
+  }
+
   enum Appearance: String, CaseIterable {
     case dark
     case light
@@ -26,12 +32,15 @@ struct ClockSettings: Equatable {
   private static let formatKey = "format"
   private static let qrCodePositionKey = "qrCodePosition"
   private static let showsDateKey = "showsDate"
+  private static let dateSizeKey = "dateSize"
   private static let appearanceKey = "appearance"
 
   var face = Face.digits
   var format = ClockReading.Format.unixSeconds
   var qrCodePosition = QRCodePosition.below
+  /// Whether the date and the time of day stand above the clock.
   var showsDate = false
+  var dateSize = DateSize.medium
   var appearance = Appearance.dark
 }
 
@@ -46,6 +55,7 @@ extension ClockSettings {
       qrCodePosition: defaults.string(forKey: Self.qrCodePositionKey)
         .flatMap(QRCodePosition.init) ?? .below,
       showsDate: defaults.bool(forKey: Self.showsDateKey),
+      dateSize: defaults.string(forKey: Self.dateSizeKey).flatMap(DateSize.init) ?? .medium,
       appearance: defaults.string(forKey: Self.appearanceKey).flatMap(Appearance.init) ?? .dark)
   }
 
@@ -54,6 +64,7 @@ extension ClockSettings {
     defaults.set(format.rawValue, forKey: Self.formatKey)
     defaults.set(qrCodePosition.rawValue, forKey: Self.qrCodePositionKey)
     defaults.set(showsDate, forKey: Self.showsDateKey)
+    defaults.set(dateSize.rawValue, forKey: Self.dateSizeKey)
     defaults.set(appearance.rawValue, forKey: Self.appearanceKey)
   }
 }

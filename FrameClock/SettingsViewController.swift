@@ -152,8 +152,9 @@ extension SettingsViewController {
     + "the digits show."
 
   fileprivate static var dateFooter: String {
-    let today = ClockReading.date(unixTime: Date().timeIntervalSince1970, timeZone: .current)
-    return "Writes today's date at the top of the clock, as \(today)."
+    let now = ClockReading.dateAndTime(
+      unixTime: Date().timeIntervalSince1970, timeZone: .current, locale: .current)
+    return "Writes the date and the time at the top of the clock, as \(now)."
   }
 }
 

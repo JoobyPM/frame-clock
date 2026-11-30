@@ -129,6 +129,22 @@ struct ClockLayoutTests {
     #expect(layout.qrCode == qrCode)
   }
 
+  @Test(arguments: [
+    (ClockSettings.DateSize.small, 70.0, 335.0),
+    (.medium, 100.0, 350.0),
+    (.large, 140.0, 370.0),
+  ])
+  func givesTheDateTheChosenShareOfTheShortSide(
+    size: ClockSettings.DateSize, height: Double, readingTop: Double
+  ) {
+    let layout = ClockLayout(
+      content: CGRect(x: 0, y: 0, width: 2000, height: 1000),
+      settings: ClockSettings(showsDate: true, dateSize: size), readingAspectRatio: 4)
+
+    #expect(layout.date == CGRect(x: 100, y: 50, width: 1800, height: height))
+    #expect(layout.reading == CGRect(x: 100, y: readingTop, width: 1800, height: 450))
+  }
+
   @Test(arguments: ClockSettings.Face.allCases)
   func leavesOutTheDateUnlessItIsWanted(face: ClockSettings.Face) {
     #expect(layout(CGRect(x: 0, y: 0, width: 2000, height: 1000), face: face).date == nil)

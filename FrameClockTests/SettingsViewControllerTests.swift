@@ -77,7 +77,7 @@ struct SettingsViewControllerTests {
       try panel.text(ofSupplementary: UICollectionView.elementKindSectionHeader, inSection: 0)
         == "Show")
     #expect(faceFooter.contains("Unix time"))
-    #expect(dateFooter.firstMatch(of: /\d{4}-\d{2}-\d{2}/) != nil)
+    #expect(dateFooter.firstMatch(of: /\d{1,2}:\d{2}/) != nil)
   }
 
   @Test

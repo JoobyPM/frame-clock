@@ -66,10 +66,18 @@ enum ClockReading {
     String(Int(unixTime.rounded(.down)))
   }
 
-  /// The calendar date in the given time zone as year, month and day, like `2025-11-30`: the
-  /// same digits in the same order whatever the language and calendar of the device.
-  static func date(unixTime: TimeInterval, timeZone: TimeZone) -> String {
-    Date(timeIntervalSince1970: unixTime)
-      .formatted(Date.ISO8601FormatStyle(timeZone: timeZone).year().month().day())
+  /// The date in digits and the time in hours and minutes, in the order, with the separators
+  /// and on the 12 or 24-hour clock that the locale uses.
+  static func dateAndTime(unixTime: TimeInterval, timeZone: TimeZone, locale: Locale) -> String {
+    // A 24-hour clock is written 06:26 and a 12-hour clock 6:26 AM. Left to itself, the style
+    // drops the zero from both.
+    let countsTwelveHours = [.oneToTwelve, .zeroToEleven].contains(locale.hourCycle)
+    return Date(timeIntervalSince1970: unixTime).formatted(
+      Date.FormatStyle(date: .numeric, locale: locale, timeZone: timeZone)
+        .hour(
+          countsTwelveHours
+            ? .defaultDigits(amPM: .abbreviated) : .twoDigits(amPM: .abbreviated)
+        )
+        .minute(.twoDigits))
   }
 }

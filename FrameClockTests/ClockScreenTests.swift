@@ -166,29 +166,42 @@ struct ClockScreenTests {
     }
   }
 
-  @Test(.timeLimit(.minutes(1)), arguments: ClockSettings.Face.allCases)
-  func runningAppShowsTodaysDateAboveTheFaceWhenAsked(face: ClockSettings.Face) async throws {
+  @Test(
+    .timeLimit(.minutes(1)),
+    arguments: [
+      ClockSettings(face: .digits, showsDate: true, dateSize: .small),
+      ClockSettings(face: .digits, showsDate: true, dateSize: .medium),
+      ClockSettings(face: .digits, showsDate: true, dateSize: .large),
+      ClockSettings(face: .digitsAndQRCode, showsDate: true),
+      ClockSettings(face: .digitsAndQRCode, qrCodePosition: .right, showsDate: true),
+      ClockSettings(face: .qrCode, showsDate: true, appearance: .light),
+    ])
+  func runningAppShowsTheDateAndTimeAboveTheFaceWhenAsked(settings: ClockSettings) async throws {
     let controller = try await runningClockController()
     let screen: UIView = controller.view
     let label = try #require(screen.subviews.compactMap { $0 as? UILabel }.first)
     #expect(label.isHidden)
 
-    let settings = ClockSettings(face: face, showsDate: true)
     controller.settings = settings
     defer { controller.settings = ClockSettings() }
+    try #require(screen.window).updateTraitsIfNeeded()
     screen.layoutIfNeeded()
-    _ = try await nextReading(of: try readingView(in: screen), differentFrom: "")
 
-    // Either side of the moment the label is read, in case midnight falls in between.
-    let before = ClockReading.date(unixTime: Date().timeIntervalSince1970, timeZone: .current)
-    let shown = try #require(label.text)
+    // The label is read between two looks at the clock, in case the minute ends in between.
+    var shown = ""
+    var expected = ""
+    repeat {
+      _ = try await nextReading(of: try readingView(in: screen), differentFrom: "")
+      expected = dateAndTimeNow()
+      shown = try #require(label.text)
+    } while expected != dateAndTimeNow()
     let recognized = try Snapshot(of: screen).recognizedText()
-    let after = ClockReading.date(unixTime: Date().timeIntervalSince1970 + 1, timeZone: .current)
 
     #expect(!label.isHidden)
     #expect(label.frame == (try expectedLayout(in: screen, settings: settings).date))
-    #expect([before, after].contains(shown))
-    #expect(recognized.contains(shown))
+    #expect(shown == expected)
+    // Recognised in full, so the label has not cut the text short.
+    #expect(recognized.joined().filter(\.isNumber).contains(shown.filter(\.isNumber)))
   }
 
   @Test(.timeLimit(.minutes(1)))
@@ -309,6 +322,11 @@ struct ClockScreenTests {
     #expect(try bandView(in: screen).frame == screen.bounds)
     #expect(reading.frame == (try expectedReadingFrame(in: screen)))
     #expect(!reading.frame.isEmpty)
+  }
+
+  private func dateAndTimeNow() -> String {
+    ClockReading.dateAndTime(
+      unixTime: Date().timeIntervalSince1970, timeZone: .current, locale: .current)
   }
 
   private func expectedReadingFrame(in screen: UIView) throws -> CGRect {

@@ -105,21 +105,64 @@ struct ClockReadingTests {
     #expect(ClockReading.wholeSeconds(unixTime: unixTime) == expected)
   }
 
-  // 1 December 2025 begins at 1 764 547 200 in UTC.
+  // 1 764 537 960 is 21:26 on 30 November 2025 in UTC.
   @Test(arguments: [
-    (1_764_547_199.875, "UTC", "2025-11-30"),
-    (1_764_547_200.0, "UTC", "2025-12-01"),
-    (1_764_547_199.875, "Europe/Kyiv", "2025-12-01"),
-    (1_764_547_200.0, "America/Los_Angeles", "2025-11-30"),
-    (1_709_208_000.0, "UTC", "2024-02-29"),
-    (0.0, "UTC", "1970-01-01"),
+    ("en_US", "UTC", ["11/30/2025", "9:26", "PM"]),
+    ("en_GB", "UTC", ["30/11/2025", "21:26"]),
+    ("de_DE", "UTC", ["30.11.2025", "21:26"]),
+    ("ja_JP", "UTC", ["2025/11/30", "21:26"]),
+    // The language of one region with the habits of another, as on a device whose region
+    // differs from the language of the app.
+    ("en_UA", "Europe/Kyiv", ["30/11/2025", "23:26"]),
+    // East of Greenwich the next day has already begun.
+    ("en_GB", "Asia/Tokyo", ["01/12/2025", "06:26"]),
+    ("en_US", "America/Los_Angeles", ["11/30/2025", "1:26", "PM"]),
   ])
-  func writesTheDateOfATimeZoneAsYearMonthDay(
-    unixTime: TimeInterval, timeZone: String, expected: String
+  func writesTheDateAndTheTimeTheWayTheRegionDoes(
+    locale: String, timeZone: String, parts: [String]
   ) throws {
     let zone = try #require(TimeZone(identifier: timeZone))
 
-    #expect(ClockReading.date(unixTime: unixTime, timeZone: zone) == expected)
+    let text = ClockReading.dateAndTime(
+      unixTime: 1_764_537_960, timeZone: zone, locale: Locale(identifier: locale))
+
+    for part in parts {
+      #expect(text.contains(part), "\(text) lacks \(part)")
+    }
+  }
+
+  @Test(arguments: [("en_US@hours=h23", "21:26", false), ("en_GB@hours=h12", "9:26", true)])
+  func followsTheChoiceBetweenTwelveAndTwentyFourHours(
+    locale: String, time: String, namesHalfOfDay: Bool
+  ) {
+    let text = ClockReading.dateAndTime(
+      unixTime: 1_764_537_960, timeZone: Self.utc, locale: Locale(identifier: locale))
+
+    #expect(text.contains(time))
+    #expect(text.lowercased().contains("pm") == namesHalfOfDay)
+  }
+
+  // 1 764 484 020 is 06:27 on 30 November 2025 in UTC.
+  @Test(arguments: [("en_GB", "06:27", true), ("de_DE", "06:27", true), ("en_US", "6:27", false)])
+  func writesAnEarlyHourWithTwoDigitsOnlyOnATwentyFourHourClock(
+    locale: String, time: String, hasLeadingZero: Bool
+  ) {
+    let text = ClockReading.dateAndTime(
+      unixTime: 1_764_484_020, timeZone: Self.utc, locale: Locale(identifier: locale))
+
+    #expect(text.contains(time))
+    #expect(text.contains("06:27") == hasLeadingZero)
+  }
+
+  @Test
+  func changesTheDateAndTimeOnlyWithTheMinute() {
+    let texts = [1_764_537_960.0, 1_764_538_019.96875, 1_764_538_020.0].map {
+      ClockReading.dateAndTime(
+        unixTime: $0, timeZone: Self.utc, locale: Locale(identifier: "en_GB"))
+    }
+
+    #expect(texts[0] == texts[1])
+    #expect(texts[1] != texts[2])
   }
 
   @Test(arguments: [1_764_517_740.0, 1_764_517_999.96875, 1_764_518_000.5])

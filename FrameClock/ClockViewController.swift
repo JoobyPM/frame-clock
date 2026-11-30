@@ -63,6 +63,11 @@ final class ClockViewController: UIViewController {
     view.addSubview(qrCodeView)
     dateLabel.textColor = .clockForeground
     dateLabel.textAlignment = .center
+    // Some regions write the date at more length than a narrow screen has room for at the
+    // chosen size. The line then gets smaller rather than lose its end.
+    dateLabel.adjustsFontSizeToFitWidth = true
+    dateLabel.minimumScaleFactor = 0.1
+    dateLabel.baselineAdjustment = .alignCenters
     view.addSubview(dateLabel)
 
     controls.forEach(view.addSubview)
@@ -139,7 +144,8 @@ final class ClockViewController: UIViewController {
     readingView.text = ClockReading.text(
       unixTime: unixTime, format: settings.format, timeZone: .current)
     qrCodeView.message = ClockReading.wholeSeconds(unixTime: unixTime)
-    dateLabel.text = ClockReading.date(unixTime: unixTime, timeZone: .current)
+    dateLabel.text = ClockReading.dateAndTime(
+      unixTime: unixTime, timeZone: .current, locale: .current)
     borderView.show(SecondSweep(unixTime: unixTime))
   }
 

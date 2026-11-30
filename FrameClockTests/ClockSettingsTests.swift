@@ -7,7 +7,8 @@ import Testing
 struct ClockSettingsTests {
   /// Settings in which every choice differs from its default.
   nonisolated private static let changed = ClockSettings(
-    face: .qrCode, format: .hours, qrCodePosition: .right, showsDate: true, appearance: .light)
+    face: .qrCode, format: .hours, qrCodePosition: .right, showsDate: true, dateSize: .large,
+    appearance: .light)
 
   @Test
   func startsWithTheDigitsAloneInTheDarkAppearanceWhenNothingIsStored() throws {
@@ -16,7 +17,7 @@ struct ClockSettingsTests {
         ClockSettings(storedIn: defaults)
           == ClockSettings(
             face: .digits, format: .unixSeconds, qrCodePosition: .below, showsDate: false,
-            appearance: .dark))
+            dateSize: .medium, appearance: .dark))
     }
   }
 
@@ -25,7 +26,7 @@ struct ClockSettingsTests {
     changed,
     ClockSettings(face: .digitsAndQRCode, format: .seconds, showsDate: true, appearance: .system),
     ClockSettings(face: .digits, format: .minutes, qrCodePosition: .right),
-    ClockSettings(face: .digits, format: .minutesAndTenths, showsDate: true),
+    ClockSettings(face: .digits, format: .minutesAndTenths, showsDate: true, dateSize: .small),
     ClockSettings(face: .digits, format: .hoursAndTenths),
   ])
   func readsBackWhatItStored(settings: ClockSettings) throws {
@@ -37,13 +38,14 @@ struct ClockSettingsTests {
   }
 
   // A later version of the app may store a choice that this one has never heard of.
-  @Test(arguments: ["face", "format", "qrCodePosition", "appearance"])
+  @Test(arguments: ["face", "format", "qrCodePosition", "dateSize", "appearance"])
   func fallsBackToTheDefaultWhereTheStoredChoiceIsUnknown(key: String) throws {
     var expected = Self.changed
     switch key {
     case "face": expected.face = ClockSettings().face
     case "format": expected.format = ClockSettings().format
     case "qrCodePosition": expected.qrCodePosition = ClockSettings().qrCodePosition
+    case "dateSize": expected.dateSize = ClockSettings().dateSize
     default: expected.appearance = ClockSettings().appearance
     }
 
