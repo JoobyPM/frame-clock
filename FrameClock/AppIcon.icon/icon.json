@@ -1,0 +1,28 @@
+{
+  "fill" : {
+    "solid" : "extended-srgb:0.00000,0.00000,0.00000,1.00000"
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "image-name" : "digits.svg",
+          "name" : "digits"
+        },
+        {
+          "image-name" : "sweep.svg",
+          "name" : "sweep"
+        },
+        {
+          "image-name" : "band.svg",
+          "name" : "band"
+        }
+      ]
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : [
+      "iOS"
+    ]
+  }
+}
