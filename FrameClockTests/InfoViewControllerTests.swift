@@ -23,7 +23,11 @@ struct InfoViewControllerTests {
   func explainsTheReadingAndStatesThatNoDataIsCollected() throws {
     let text = try infoText().string
 
-    for phrase in ["The digits", "The band", "The QR code", "The date", "collects no data"] {
+    let phrases = [
+      "The digits", "The band", "The QR code", "The date and the time", "Appearance",
+      "collects no data", "iCloud",
+    ]
+    for phrase in phrases {
       #expect(text.contains(phrase), "\(phrase)")
     }
   }

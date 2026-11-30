@@ -8,46 +8,99 @@ no tracking.
 
 Each frame carries:
 
-- large white digits `SSS.d` on black, which a person or OCR can read to a tenth of a second;
+- large digits, white on black or black on white, which a person or OCR can read to a tenth of a
+  second;
 - a coloured band around the screen that sweeps once per second, whose leading edge shows the
   fraction of the second down to one refresh of the display;
-- if switched on, a QR code of the full Unix time in seconds, and today's date.
+- if switched on, a QR code of the full Unix time in seconds, and a line with the date and the
+  time.
 
-![Frame Clock with the QR code and the date](AppStore/screenshots/ipad-pro-13-inch-m5/2-qr-code.png)
+![Frame Clock with the time of day, the QR code and the date](AppStore/screenshots/ipad-pro-13-inch-m5/2-time-and-qr-code.png)
 
 Help for people who use the app is on the [support page](https://joobypm.github.io/frame-clock/).
 The rest of this file is for people who work on it.
 
 ## The reading
 
-- `SSS` is Unix time in seconds modulo 1000, so it wraps every 16 min 40 s. `d` is tenths of a
-  second, truncated.
-- To recover full Unix time from a reading `r`, given a rough time `t` that is right to within
-  500 s: `r + 1000 * round((t - r) / 1000)`.
+The digits have six formats (`ClockReading.Format`). All of them truncate, so a reading never
+shows a tenth or a second that has not begun.
 
-## The QR code and the date
+| Format       | What it shows                                                            |
+| ------------ | ------------------------------------------------------------------------ |
+| `sss.s`      | Unix time in seconds modulo 1000, and tenths. Wraps every 16 min 40 s. The default. |
+| `ss.s`       | Seconds of the minute, and tenths.                                       |
+| `mm:ss`      | Minutes and seconds of the hour.                                         |
+| `mm:ss.s`    | The same with tenths.                                                    |
+| `hh:mm:ss`   | The time of day on the 24-hour clock.                                    |
+| `hh:mm:ss.s` | The same with tenths.                                                    |
 
-Both are off until switched on in the settings, behind the gear button that a tap on the screen
-brings up. The settings are kept in the app's user defaults under the keys `face` (`digits`,
-`digitsAndQRCode` or `qrCode`) and `showsDate`.
+- Every format but `sss.s` shows the time of day in the device's time zone. The hours are always
+  on the 24-hour clock, whatever the device is set to, so a reading is digits of a fixed width.
+- To recover full Unix time from an `sss.s` reading `r`, given a rough time `t` that is right to
+  within 500 s: `r + 1000 * round((t - r) / 1000)`.
+- The digits are as large as the format allows: the fewer characters, the larger they are.
 
-- The QR code holds Unix time in whole seconds as decimal digits, such as `1796067947`. Its last
-  three digits are `SSS`. It changes in the same frame as the digits.
+## The QR code
+
+- The QR code holds Unix time in whole seconds as decimal digits, such as `1796067947`, whatever
+  the format of the digits. Its last three digits are the seconds of `sss.s`. It changes in the
+  same frame as the digits.
 - A message this short fits the smallest size of QR code (21 by 21 modules) at the strongest
-  level of error correction, which keeps the modules as large as possible. The code is black on
-  a white tile with at least four modules of clear space, because some readers accept nothing
-  else.
-- Under the digits, the code takes the room they leave free and the digits keep their size.
-  Where that would leave the code less than 40% of the height, the digits shrink to make room.
-  That happens, for example, on an iPhone 18 Pro held sideways with the date switched on.
-- The date is written as `YYYY-MM-DD` in the device's time zone and changes at local midnight.
+  level of error correction, which keeps the modules as large as possible. On every side the
+  code keeps the four modules of clear space that the standard asks for; nothing else is drawn
+  there, and it serves as the code's margin.
+- The code is drawn in the colours of the clock: light on dark in the dark appearance, dark on
+  light in the light one. Some readers reject a light-on-dark code. For them, use the light
+  appearance or invert the frame before decoding.
+- Below the digits, the code takes the room they leave free and the digits keep their size.
+  Where that would leave the code less than 30% of the height, the digits shrink to make room.
+- To the right of the digits, the code is as high as they are and the pair is as large as the
+  screen allows. On a tall screen with a long format that makes the code too small to scan; the
+  position is meant for a wide screen or a short format.
+
+## The date line
+
+- The line at the top shows the date in digits and the time in hours and minutes, in the
+  device's time zone, such as `30/11/2026, 21:26` or `11/30/2026, 9:26 PM`.
+- The order, the separators and the choice between the 12 and the 24-hour clock follow the
+  device's region and its 24-Hour Time setting. The app has no translations, so words such as
+  `PM` are English.
+- It comes in three sizes: 7%, 10% or 14% of the screen's short side. A line that is too long
+  for a narrow screen at its size is made smaller rather than cut off.
+
+## Settings
+
+A tap on the screen brings up a gear button that opens the settings. They are kept in the app's
+user defaults under these keys:
+
+| Key              | Values                                                          | Default  |
+| ---------------- | --------------------------------------------------------------- | -------- |
+| `face`           | `digits`, `digitsAndQRCode`, `qrCode`                           | `digits` |
+| `format`         | `sss.s`, `ss.s`, `mm:ss`, `mm:ss.s`, `hh:mm:ss`, `hh:mm:ss.s`   | `sss.s`  |
+| `qrCodePosition` | `below`, `right`                                                | `below`  |
+| `showsDate`      | `YES`, `NO`                                                     | `NO`     |
+| `dateSize`       | `small`, `medium`, `large`                                      | `medium` |
+| `appearance`     | `dark`, `light`, `system`                                       | `dark`   |
+
+- **Appearance.** Dark is white on black and light is black on white; `system` follows the
+  device. The launch screen is always black, like the default.
+- **Sync.** The same keys are kept in iCloud's key-value store, which copies them to the user's
+  other devices. A choice made on a device is sent to iCloud. What iCloud holds is adopted at
+  launch, when iCloud announces a change, and when the app returns to the foreground. A device
+  never sends its settings unless the user has just changed one, so a new or long-unused device
+  cannot replace newer choices made elsewhere. Without an iCloud account the app works the same,
+  on its own settings.
+- **Launch arguments.** To start the app with given settings, pass them as launch arguments, for
+  example `-face digitsAndQRCode -format hh:mm:ss.s -showsDate YES`. Such a run does not sync
+  with iCloud at all: it shows exactly what it was given and cannot change the settings of real
+  devices. `make screenshots` works this way.
 
 ## The band
 
 - Each second a new colour starts at the top centre and runs clockwise at constant speed, painting
   over the previous second's colour. It reaches the top centre again exactly when the second ends.
 - Even seconds sweep in soft blue, odd seconds in soft orange, so the sweeping colour always
-  agrees with the last digit of `SSS`.
+  agrees with the last digit of the seconds, in every format.
 - The fraction of the second is the distance of the leading edge from the top centre, measured
   clockwise along the middle of the band, divided by the length of that whole loop.
 - The band is about 5% of the screen's short side thick and runs along the very edge of the
@@ -75,8 +128,9 @@ brings up. The settings are kept in the app's user defaults under the keys `face
 
 ## Reading it back
 
-- Any QR reader decodes the QR code. It gives the whole second without OCR, and its error
-  correction makes a wrong result far rarer than a misread digit.
+- A QR reader decodes the QR code. It gives the whole second without OCR, and its error
+  correction makes a wrong result far rarer than a misread digit. In the dark appearance the
+  code is light on dark; if your reader finds no code, invert the frame first.
 - General-purpose OCR reads the digits correctly in about 99 to 100% of frames, not in all of
   them. Typical misses are `0` read as the letter `o`, `7` read as `/`, and the reading split in
   two at the decimal point.
@@ -97,12 +151,11 @@ Requires Xcode 27 and `jq`.
 | `make archive`     | Builds the signed release archive.                                       |
 | `make upload`      | Archives and sends the build to App Store Connect, where it appears under TestFlight. Raise `CURRENT_PROJECT_VERSION` first: a build number can be used once. |
 
-To start the app with given settings, whatever is stored, pass them as launch arguments, for
-example `-face digitsAndQRCode -showsDate YES`. `make screenshots` does this.
-
 To run the app on a device, open `FrameClock.xcodeproj` in Xcode, select the device as the
 destination and press Run. Signing uses the team in `Configuration/Project.xcconfig`; change
-`DEVELOPMENT_TEAM` and `APP_BUNDLE_IDENTIFIER` there to build it under your own account.
+`DEVELOPMENT_TEAM` and `APP_BUNDLE_IDENTIFIER` there to build it under your own account. The app
+asks for the iCloud key-value store (`Configuration/FrameClock.entitlements`), which Xcode's
+automatic signing enables for the App ID.
 
 ## What is published from this repository
 

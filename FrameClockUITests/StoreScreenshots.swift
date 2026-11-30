@@ -19,46 +19,62 @@ final class StoreScreenshots: XCTestCase {
   }
 
   func testClock() {
-    launch(face: "digits", showsDate: false)
+    launch()
 
     waitForTheControlsToFade()
     capture("1-clock")
   }
 
-  func testQRCode() {
-    launch(face: "digitsAndQRCode", showsDate: true)
+  func testTimeAndQRCode() {
+    launch(face: "digitsAndQRCode", format: "hh:mm:ss.s", showsDate: true)
 
     waitForTheControlsToFade()
-    capture("2-qr-code")
+    capture("2-time-and-qr-code")
+  }
+
+  func testLightAppearance() {
+    launch(face: "digitsAndQRCode", format: "ss.s", qrCodePosition: "right", appearance: "light")
+
+    waitForTheControlsToFade()
+    capture("3-light")
   }
 
   func testSettings() {
-    launch(face: "digitsAndQRCode", showsDate: true)
+    launch(face: "digitsAndQRCode", format: "hh:mm:ss.s", showsDate: true)
 
     app.buttons["Settings"].tap()
 
     XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
     XCTAssertTrue(app.staticTexts["Show"].exists)
+    XCTAssertTrue(app.staticTexts["Format"].exists)
     XCTAssertTrue(app.switches["Date and Time"].exists)
     waitForTheControlsToFade()
-    capture("3-settings")
+    capture("4-settings")
   }
 
   func testInfoPanel() {
-    launch(face: "digits", showsDate: false)
+    launch()
 
     infoButton.tap()
 
     XCTAssertTrue(app.navigationBars["Frame Clock"].waitForExistence(timeout: 10))
     XCTAssertTrue(app.links["Privacy Policy"].exists)
     XCTAssertTrue(app.links["Help and Support"].exists)
-    capture("4-info")
+    capture("5-info")
   }
 
-  /// Launch arguments of this form override the stored settings, so every picture shows the
-  /// same thing whatever was last chosen on the simulator.
-  private func launch(face: String, showsDate: Bool) {
-    app.launchArguments = ["-face", face, "-showsDate", showsDate ? "YES" : "NO"]
+  /// Starts the app with its settings given as launch arguments, which take the place of the
+  /// stored ones and keep the app from syncing with iCloud. Every setting is given, because one
+  /// that is not would be whatever was last chosen on the simulator. The defaults here are
+  /// those of the app.
+  private func launch(
+    face: String = "digits", format: String = "sss.s", qrCodePosition: String = "below",
+    showsDate: Bool = false, dateSize: String = "medium", appearance: String = "dark"
+  ) {
+    app.launchArguments = [
+      "-face", face, "-format", format, "-qrCodePosition", qrCodePosition,
+      "-showsDate", showsDate ? "YES" : "NO", "-dateSize", dateSize, "-appearance", appearance,
+    ]
     app.launch()
     XCTAssertTrue(infoButton.waitForExistence(timeout: 10))
   }

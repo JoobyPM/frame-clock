@@ -5,7 +5,7 @@ No account or sign-in is needed.
 How to use it:
 1. Open the app. It shows seconds and tenths of a second in large digits, inside a coloured band that sweeps around the screen once per second.
 2. Tap anywhere on the screen. A settings button and an info button appear in the bottom-right corner for a few seconds.
-3. Tap the settings button (the gear). Choose "Digits and QR Code" to add a QR code of the current Unix time in seconds, and switch on "Date" to show today's date. Each choice applies at once.
+3. Tap the settings button (the gear). Each row opens a menu. Under "Show" choose "Digits and QR Code" to add a QR code of the current Unix time in seconds. Under "Format" choose "hh:mm:ss.s" to show the time of day. Switch on "Date and Time" to show the date. Under "Appearance" choose "Light" for black on white. Each choice applies at once.
 4. Tap the screen again, then the info button. A panel explains how to read the clock and links to the privacy policy and the support page.
 
-The app collects no data, makes no network requests and contains no third-party code. It keeps the two settings above on the device.
+The app collects no data and contains no third-party code. It keeps its settings on the device and in the iCloud key-value store, so that they are the same on all of the user's devices. That is its only use of the network and of iCloud.

@@ -3,17 +3,23 @@ Frame Clock turns your iPad or iPhone into a clock that is made to be filmed.
 Put it in the shot while you record. Afterwards every frame of the video carries its own timestamp, so you can measure how long something took, compare a screen with the real event, or line up recordings from several cameras.
 
 WHAT YOU SEE
-• Large white digits on black: seconds and tenths of a second, readable from across a room and by text recognition software.
+• Large digits, readable from across a room and by text recognition software. They count seconds and tenths of a second, or show the time of day down to a tenth of a second.
 • A coloured band around the screen that works as a second hand. Each second a new colour sweeps once around the edge. The position of its leading edge shows the fraction of the second, in steps as fine as one refresh of the display.
 • If you want it, a QR code that holds the full Unix time in seconds. Any QR reader gets the exact second out of a single frame.
-• If you want it, today's date at the top.
+• If you want it, the date and the time at the top, written the way your region writes them.
 
 MADE FOR MEASURING
 • The clock is redrawn on every refresh of the display and shows the time at which that picture appears on the screen.
+• The digits, the band and the QR code all change in the same picture, so they never disagree.
 • Blue and orange alternate every second, so neighbouring seconds are never confused.
 • The screen stays awake for as long as the app is open.
-• The digits, the band and the QR code all change in the same picture, so they never disagree.
 • It works in portrait and landscape and fills the screen right to its edge.
+
+MADE TO FIT YOUR SHOT
+• Six formats for the digits, from ss.s to hh:mm:ss.s.
+• The QR code below the digits, beside them or on its own.
+• White on black, black on white, or whatever your device uses.
+• Your settings follow you to your other devices through iCloud.
 
 GOOD FOR
 • Measuring the delay of a video stream, a TV or a monitor
@@ -23,6 +29,6 @@ GOOD FOR
 • A plain, large seconds display
 
 NOTHING ELSE
-No ads. No accounts. No analytics. No in-app purchases. Frame Clock collects no data and never uses the network.
+No ads. No accounts. No analytics. No in-app purchases. Frame Clock collects no data. Its only use of the network is iCloud, which keeps your settings the same on your own devices.
 
 Tap the screen, then the gear button to choose what the clock shows, or the info button for a short explanation of how to read it.

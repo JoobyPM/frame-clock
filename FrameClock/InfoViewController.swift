@@ -11,9 +11,10 @@ final class InfoViewController: UIViewController {
     ),
     (
       "The digits",
-      "The digits show seconds and tenths of a second. They are the last three digits of Unix "
-        + "time, the number of seconds since 1 January 1970 (UTC), so they count from 000.0 to "
-        + "999.9 and start again every 16 minutes and 40 seconds."
+      "Unless you choose otherwise, the digits show seconds and tenths of a second. They are "
+        + "the last three digits of Unix time, the number of seconds since 1 January 1970 "
+        + "(UTC), so they count from 000.0 to 999.9 and start again every 16 minutes and 40 "
+        + "seconds. In the settings you can have them show the time of day instead."
     ),
     (
       "The band",
@@ -24,15 +25,20 @@ final class InfoViewController: UIViewController {
     ),
     (
       "The QR code",
-      "In the settings you can put a QR code under the digits or show it in their place. It "
-        + "holds Unix time in whole seconds, written out in full, so a single frame tells the "
-        + "exact second it was filmed. Its last three digits are the seconds that the digits "
-        + "show."
+      "In the settings you can add a QR code to the digits or show it in their place. It holds "
+        + "Unix time in whole seconds, written out in full, so a single frame tells the exact "
+        + "second it was filmed."
     ),
     (
-      "The date",
-      "The settings can also write today's date at the top of the clock, as year, month and "
-        + "day in the time zone of this device."
+      "The date and the time",
+      "The settings can also put a line with the date and the time at the top of the clock, "
+        + "written the way this device writes them."
+    ),
+    (
+      "Appearance",
+      "The clock is white on black unless you choose the light appearance, which is black on "
+        + "white. In the dark appearance the QR code is light on dark. If your QR reader "
+        + "cannot read such a code, use the light appearance."
     ),
     (
       "Accuracy",
@@ -42,8 +48,10 @@ final class InfoViewController: UIViewController {
     ),
     (
       "Privacy",
-      "Frame Clock collects no data. It has no accounts, no ads and no analytics, and it never "
-        + "uses the network. Your settings are kept on this device and nowhere else."
+      "Frame Clock collects no data. It has no accounts, no ads and no analytics. Your "
+        + "settings are kept on this device and, if you use iCloud, in your own iCloud "
+        + "account, so that your other devices show the same clock. That is the only use the "
+        + "app makes of the network."
     ),
   ]
 
