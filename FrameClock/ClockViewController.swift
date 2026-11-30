@@ -3,8 +3,8 @@ import UIKit
 /// Full-screen wall-clock reading inside a per-second border sweep, redrawn on every display
 /// refresh.
 final class ClockViewController: UIViewController {
-  /// Long enough to find and press the info button, short enough that a stray touch during a
-  /// recording puts it in only a few seconds of footage.
+  /// Long enough to find and press a control, short enough that a stray touch during a
+  /// recording puts the controls in only a few seconds of footage.
   private static let controlsVisibleDuration: Duration = .seconds(4)
 
   private static let controlSize: CGFloat = 44

@@ -9,8 +9,8 @@ struct ClockLayout: Equatable {
   /// The gap between two parts, as a fraction of the short side.
   private static let gapFraction: CGFloat = 0.05
 
-  /// The least share of the height the QR code gets when it stands under the digits. Below
-  /// about this size a camera across the room no longer resolves the modules of the code.
+  /// The least share of the height the QR code gets when it stands under the digits, so that
+  /// its modules do not become too fine to film. The value is a judgement, not a measured limit.
   private static let minimumQRCodeShare: CGFloat = 0.4
 
   /// The height of the date, as a fraction of the short side.
