@@ -1,11 +1,19 @@
 # Frame Clock
 
-iPad app that fills the screen with the current wall-clock time, for filming next to something
-you want to time. Every video frame then carries an external timestamp:
+A full-screen clock for iPad and iPhone that is made to be filmed. Put it in the shot while you
+record, and every frame of the video shows the time at which it was filmed. Free, with no ads and
+no tracking.
 
-- large white digits `SSS.d` on black, which OCR can read back to a tenth of a second;
-- a coloured band around the screen edge that sweeps once per second, whose leading edge shows
-  the fraction of the second down to one display refresh.
+![Frame Clock on an iPad](AppStore/screenshots/ipad-pro-13-inch-m5/1-clock.png)
+
+Each frame carries two things:
+
+- large white digits `SSS.d` on black, which a person or OCR can read to a tenth of a second;
+- a coloured band around the screen that sweeps once per second, whose leading edge shows the
+  fraction of the second down to one refresh of the display.
+
+Help for people who use the app is on the [support page](https://joobypm.github.io/frame-clock/).
+The rest of this file is for people who work on it.
 
 ## The reading
 
@@ -22,14 +30,16 @@ you want to time. Every video frame then carries an external timestamp:
   agrees with the last digit of `SSS`.
 - The fraction of the second is the distance of the leading edge from the top centre, measured
   clockwise along the middle of the band, divided by the length of that whole loop.
-- The band is 5% of the screen's short side thick.
+- The band is about 5% of the screen's short side thick. On iPad it runs along the very edge of
+  the screen. On iPhone it stays inside the safe area, clear of the Dynamic Island and the
+  rounded corners.
 
 ## Accuracy
 
 - **Step size.** Digits and band are redrawn on every display refresh and show the time at which
   that frame reaches the screen, not the time at which it was computed. The band therefore moves
-  in steps of one refresh: 16.7 ms on a 60 Hz iPad, 8.3 ms on a 120 Hz one.
-- **Absolute time.** The clock follows the iPad's system clock, which iPadOS sets over the
+  in steps of one refresh: 16.7 ms on a 60 Hz display, 8.3 ms on a 120 Hz one.
+- **Absolute time.** The clock follows the device's system clock, which the system sets over the
   network. Any error in that clock is an error in the reading. Intervals between two readings
   are not affected.
 - **Display pipeline.** The app assumes a frame reaches the screen one refresh interval after
@@ -47,19 +57,34 @@ you want to time. Every video frame then carries an external timestamp:
   two at the decimal point.
 - Restrict the OCR to digits, take the four digits it finds and ignore the point. Then discard
   any frame whose reading does not continue the sequence of its neighbours.
-- OCR engines can fail on very large text. If the iPad nearly fills the picture, scale the image
-  down before OCR.
+- OCR engines can fail on very large text. If the device nearly fills the picture, scale the
+  image down before OCR.
 
 ## Develop
 
 Requires Xcode 27 and `jq`.
 
-| Command      | What it does                                                       |
-| ------------ | ------------------------------------------------------------------ |
-| `make fmt`   | Formats the sources with `swift format`.                           |
-| `make check` | Lints, runs the tests on the iPad simulator, enforces 80% coverage. |
+| Command            | What it does                                                             |
+| ------------------ | ------------------------------------------------------------------------ |
+| `make fmt`         | Formats the sources with `swift format`.                                 |
+| `make check`       | Lints, runs the tests on an iPad and an iPhone simulator, enforces 80% coverage. |
+| `make screenshots` | Regenerates the App Store screenshots from the running app.              |
 
-## Run on an iPad
+To run the app on a device, open `FrameClock.xcodeproj` in Xcode, select the device as the
+destination and press Run. Signing uses the team in `Configuration/Project.xcconfig`; change
+`DEVELOPMENT_TEAM` and `APP_BUNDLE_IDENTIFIER` there to build it under your own account.
 
-Open `FrameClock.xcodeproj` in Xcode, select the connected iPad as the destination and press Run.
-The screen stays awake while the app is in the foreground.
+## What is published from this repository
+
+| Folder                   | What it is                                                         |
+| ------------------------ | ------------------------------------------------------------------ |
+| `docs/`                  | The support page and the privacy policy, served by GitHub Pages. The app links to both. |
+| `AppStore/metadata/`     | The App Store listing: name, subtitle, description, keywords, links and review notes. |
+| `AppStore/screenshots/`  | The App Store screenshots, written by `make screenshots`.          |
+| `FrameClock/AppIcon.icon` | The app icon, an Icon Composer document.                          |
+
+Tests keep the links in the app, the pages in `docs/` and the links in the listing in step.
+
+## Licence
+
+[MIT](LICENSE)
