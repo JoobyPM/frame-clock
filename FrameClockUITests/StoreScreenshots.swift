@@ -38,8 +38,8 @@ final class StoreScreenshots: XCTestCase {
     app.buttons["Settings"].tap()
 
     XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
-    XCTAssertTrue(app.staticTexts["Digits and QR Code"].exists)
-    XCTAssertTrue(app.switches["Date"].exists)
+    XCTAssertTrue(app.staticTexts["Show"].exists)
+    XCTAssertTrue(app.switches["Date and Time"].exists)
     waitForTheControlsToFade()
     capture("3-settings")
   }

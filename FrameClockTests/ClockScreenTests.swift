@@ -246,8 +246,9 @@ struct ClockScreenTests {
   }
 
   @Test(.timeLimit(.minutes(1)))
-  func theSettingsButtonOpensSettingsThatChangeTheClockAtOnce() async throws {
+  func theSettingsButtonOpensTheSettingsOfTheClock() async throws {
     let controller = try await runningClockController()
+    controller.settings = ClockSettings(face: .digitsAndQRCode, format: .minutes)
     defer { controller.settings = ClockSettings() }
     controller.touchesEnded([], with: nil)
 
@@ -255,16 +256,29 @@ struct ClockScreenTests {
     while controller.presentedViewController == nil {
       try await Task.sleep(for: .milliseconds(10))
     }
+
     let navigation = try #require(controller.presentedViewController as? UINavigationController)
     let panel = try #require(navigation.topViewController as? SettingsViewController)
-    panel.collectionView.layoutIfNeeded()
-    panel.collectionView(panel.collectionView, didSelectItemAt: IndexPath(item: 2, section: 0))
-
-    #expect(controller.settings == ClockSettings(face: .qrCode, showsDate: false))
-    controller.view.layoutIfNeeded()
-    #expect(try readingView(in: controller.view).isHidden)
+    #expect(panel.settings == controller.settings)
     await withCheckedContinuation { continuation in
       controller.dismiss(animated: false) { continuation.resume() }
+    }
+  }
+
+  @Test
+  func aChoiceInTheSettingsPanelChangesTheClockAtOnceAndIsKept() throws {
+    try withScratchDefaults { defaults in
+      let controller = ClockViewController(defaults: defaults)
+      controller.view.frame = CGRect(x: 0, y: 0, width: 1180, height: 820)
+      controller.view.layoutIfNeeded()
+
+      controller.makeSettingsPanel().change(\.face, to: .qrCode)
+
+      #expect(controller.settings == ClockSettings(face: .qrCode))
+      controller.view.layoutIfNeeded()
+      let reading = try readingView(in: controller.view)
+      #expect(reading.isHidden)
+      #expect(ClockSettings(storedIn: defaults) == ClockSettings(face: .qrCode))
     }
   }
 

@@ -191,11 +191,13 @@ final class ClockViewController: UIViewController {
     return control
   }
 
+  /// The settings panel, wired so that a choice made in it changes the clock.
+  func makeSettingsPanel() -> SettingsViewController {
+    SettingsViewController(settings: settings) { [unowned self] in settings = $0 }
+  }
+
   private func showSettings() {
-    let panel = UINavigationController(
-      rootViewController: SettingsViewController(settings: settings) { [unowned self] in
-        settings = $0
-      })
+    let panel = UINavigationController(rootViewController: makeSettingsPanel())
     // A popover next to its button on an iPad, which leaves the clock in view.
     panel.modalPresentationStyle = .popover
     panel.popoverPresentationController?.sourceItem = settingsButton

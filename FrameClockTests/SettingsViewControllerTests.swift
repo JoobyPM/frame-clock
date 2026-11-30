@@ -5,79 +5,165 @@ import UIKit
 
 @MainActor
 struct SettingsViewControllerTests {
-  private static let faceRows = [
-    (ClockSettings.Face.digits, "Digits"),
-    (.digitsAndQRCode, "Digits and QR Code"),
-    (.qrCode, "QR Code"),
-  ]
-  private static let dateRow = IndexPath(item: 0, section: 1)
+  /// Settings with which the panel has a row for every setting.
+  nonisolated private static let everyRow = ClockSettings(
+    face: .digitsAndQRCode, format: .minutes, qrCodePosition: .right, showsDate: true,
+    dateSize: .large, appearance: .system)
 
-  @Test
-  func listsTheFacesAndTheDate() throws {
-    let panel = Panel(ClockSettings())
+  nonisolated private static func everyRow(with change: (inout ClockSettings) -> Void)
+    -> ClockSettings
+  {
+    var settings = everyRow
+    change(&settings)
+    return settings
+  }
+
+  @Test(arguments: [
+    (ClockSettings(), [["Show", "Format"], ["Date and Time"], ["Appearance"]]),
+    (ClockSettings(face: .qrCode), [["Show"], ["Date and Time"], ["Appearance"]]),
+    (
+      everyRow,
+      [["Show", "Format", "QR Code Position"], ["Date and Time", "Size"], ["Appearance"]]
+    ),
+  ])
+  func listsTheSettingsThatHaveAnEffect(settings: ClockSettings, rows: [[String]]) throws {
+    let panel = Panel(settings)
 
     #expect(panel.controller.title == "Settings")
-    #expect(panel.collectionView.numberOfSections == 2)
-    #expect(
-      try (0..<3).map { try panel.text(ofRow: IndexPath(item: $0, section: 0)) }
-        == Self.faceRows.map(\.1))
-    #expect(panel.collectionView.numberOfItems(inSection: 1) == 1)
-    #expect(try panel.text(ofRow: Self.dateRow) == "Date")
+    #expect(try panel.rows() == rows)
   }
 
-  @Test(arguments: ClockSettings.Face.allCases)
-  func marksTheFaceInUse(face: ClockSettings.Face) throws {
-    let panel = Panel(ClockSettings(face: face))
+  @Test(arguments: [
+    ("Show", ["Digits", "Digits and QR Code", "QR Code"], "Digits and QR Code"),
+    ("Format", ["sss.s", "ss.s", "mm:ss", "mm:ss.s", "hh:mm:ss", "hh:mm:ss.s"], "mm:ss"),
+    ("QR Code Position", ["Below", "Right"], "Right"),
+    ("Size", ["Small", "Medium", "Large"], "Large"),
+    ("Appearance", ["Dark", "Light", "System"], "System"),
+  ])
+  func offersEveryChoiceOfASettingInAMenuAndMarksTheOneInUse(
+    row: String, choices: [String], inUse: String
+  ) throws {
+    let panel = Panel(Self.everyRow)
 
-    let marked = try (0..<3).map {
-      try panel.cell(at: IndexPath(item: $0, section: 0)).accessibilityTraits.contains(.selected)
-    }
-    #expect(marked == Self.faceRows.map { $0.0 == face })
+    let actions = try panel.choices(ofRow: row)
+
+    #expect(actions.map(\.title) == choices)
+    #expect(actions.filter { $0.state == .on }.map(\.title) == [inUse])
   }
 
-  @Test(arguments: [0, 1, 2])
-  func choosingAFaceAppliesItAtOnceAndMovesTheMark(row: Int) throws {
-    let panel = Panel(ClockSettings(face: .digits, showsDate: true))
-    let chosen = IndexPath(item: row, section: 0)
+  @Test
+  func showsTheAppearancesWithASymbolEach() throws {
+    let panel = Panel(Self.everyRow)
 
-    #expect(panel.controller.collectionView(panel.collectionView, shouldSelectItemAt: chosen))
-    panel.controller.collectionView(panel.collectionView, didSelectItemAt: chosen)
+    #expect(try panel.choices(ofRow: "Appearance").allSatisfy { $0.image != nil })
+    #expect(try panel.choices(ofRow: "Format").allSatisfy { $0.image == nil })
+  }
 
-    #expect(panel.changes.last == ClockSettings(face: Self.faceRows[row].0, showsDate: true))
-    let marked = try (0..<3).filter {
-      try panel.cell(at: IndexPath(item: $0, section: 0)).accessibilityTraits.contains(.selected)
-    }
-    #expect(marked == [row])
+  @Test(arguments: [
+    ("Show", "QR Code", everyRow { $0.face = .qrCode }),
+    ("Format", "hh:mm:ss.s", everyRow { $0.format = .hoursAndTenths }),
+    ("QR Code Position", "Below", everyRow { $0.qrCodePosition = .below }),
+    ("Size", "Small", everyRow { $0.dateSize = .small }),
+    ("Appearance", "Light", everyRow { $0.appearance = .light }),
+  ])
+  func choosingFromAMenuAppliesTheChoiceAtOnceAndMarksIt(
+    row: String, choice: String, expected: ClockSettings
+  ) throws {
+    let panel = Panel(Self.everyRow)
+
+    try panel.choose(choice, inRow: row)
+
+    #expect(panel.changes == [expected])
+    #expect(panel.controller.settings == expected)
+    #expect(try panel.choices(ofRow: row).filter { $0.state == .on }.map(\.title) == [choice])
+  }
+
+  @Test
+  func showsAndHidesTheRowsThatDependOnAChoice() throws {
+    let panel = Panel(ClockSettings())
+
+    try panel.choose("Digits and QR Code", inRow: "Show")
+    #expect(try panel.rows().first == ["Show", "Format", "QR Code Position"])
+
+    try panel.choose("QR Code", inRow: "Show")
+    #expect(try panel.rows().first == ["Show"])
   }
 
   @Test(arguments: [true, false])
-  func theDateSwitchShowsAndAppliesTheChoice(showsDate: Bool) throws {
-    let panel = Panel(ClockSettings(face: .qrCode, showsDate: showsDate))
+  func theSwitchShowsAndAppliesWhetherTheDateIsShown(showsDate: Bool) throws {
+    let panel = Panel(ClockSettings(showsDate: showsDate))
     let toggle = try panel.dateSwitch()
     #expect(toggle.isOn == showsDate)
-    #expect(toggle.accessibilityLabel == "Date")
+    #expect(toggle.accessibilityLabel == "Date and Time")
 
     toggle.isOn = !showsDate
     toggle.sendActions(for: .valueChanged)
 
-    #expect(panel.changes == [ClockSettings(face: .qrCode, showsDate: !showsDate)])
-    #expect(
-      !panel.controller.collectionView(panel.collectionView, shouldSelectItemAt: Self.dateRow))
+    #expect(panel.changes == [ClockSettings(showsDate: !showsDate)])
+    #expect(try panel.rows()[1] == (showsDate ? ["Date and Time"] : ["Date and Time", "Size"]))
+    #expect(try panel.dateSwitch() === toggle)
   }
 
   @Test
-  func explainsTheCodeAndShowsWhatTheDateLooksLike() throws {
+  func showsSettingsThatWereChangedSomewhereElseWithoutReportingThem() throws {
     let panel = Panel(ClockSettings())
 
-    let faceFooter = try panel.text(
-      ofSupplementary: UICollectionView.elementKindSectionFooter, inSection: 0)
-    let dateFooter = try panel.text(
-      ofSupplementary: UICollectionView.elementKindSectionFooter, inSection: 1)
+    panel.controller.settings = Self.everyRow
+
+    #expect(panel.changes.isEmpty)
     #expect(
-      try panel.text(ofSupplementary: UICollectionView.elementKindSectionHeader, inSection: 0)
-        == "Show")
-    #expect(faceFooter.contains("Unix time"))
-    #expect(dateFooter.firstMatch(of: /\d{1,2}:\d{2}/) != nil)
+      try panel.rows()
+        == [["Show", "Format", "QR Code Position"], ["Date and Time", "Size"], ["Appearance"]])
+    #expect(try panel.dateSwitch().isOn)
+    #expect(
+      try panel.choices(ofRow: "Show").filter { $0.state == .on }.map(\.title)
+        == ["Digits and QR Code"])
+    #expect(
+      try panel.choices(ofRow: "Appearance").filter { $0.state == .on }.map(\.title) == ["System"])
+  }
+
+  @Test
+  func explainsTheFormatsTheDateAndTheQRCodeOfTheDarkAppearance() throws {
+    let panel = Panel(ClockSettings())
+
+    let footers = try (0..<3).map { try panel.footer(ofSection: $0) }
+
+    #expect(footers[0].contains("sss.s"))
+    #expect(footers[0].contains("Unix time"))
+    #expect(footers[1].firstMatch(of: /\d{1,2}:\d{2}/) != nil)
+    #expect(footers[2].contains("light on dark"))
+  }
+
+  @Test
+  func showsTheChoiceInUseOnTheButtonOfEachMenu() throws {
+    let panel = Panel(Self.everyRow)
+
+    let shown = try ["Show", "Format", "QR Code Position", "Size", "Appearance"].map {
+      try panel.menuButton(ofRow: $0)
+    }
+
+    #expect(
+      shown.map(\.accessibilityValue) == [
+        "Digits and QR Code", "mm:ss", "Right", "Large", "System",
+      ])
+    #expect(
+      shown.map(\.accessibilityLabel)
+        == ["Show", "Format", "QR Code Position", "Size", "Appearance"])
+    #expect(shown.allSatisfy { $0.showsMenuAsPrimaryAction && $0.changesSelectionAsPrimaryAction })
+  }
+
+  @Test
+  func letsATapOnARowOpenItsMenuButLeavesTheSwitchRowToItsSwitch() throws {
+    let panel = Panel(Self.everyRow)
+
+    let selectable = try panel.rows().enumerated().map { section, rows in
+      rows.indices.map {
+        panel.controller.collectionView(
+          panel.collectionView, shouldSelectItemAt: IndexPath(item: $0, section: section))
+      }
+    }
+
+    #expect(selectable == [[true, true, true], [false, true], [true]])
   }
 
   @Test
@@ -102,37 +188,75 @@ struct SettingsViewControllerTests {
       var report: (ClockSettings) -> Void = { _ in }
       controller = SettingsViewController(settings: settings) { report($0) }
       report = { [unowned self] in changes.append($0) }
-      controller.view.frame = CGRect(x: 0, y: 0, width: 375, height: 700)
+      controller.view.frame = CGRect(x: 0, y: 0, width: 375, height: 900)
       controller.view.layoutIfNeeded()
     }
 
-    func cell(at indexPath: IndexPath) throws -> UICollectionViewCell {
+    /// The titles of the rows, section by section.
+    func rows() throws -> [[String]] {
       collectionView.layoutIfNeeded()
-      return try #require(collectionView.cellForItem(at: indexPath))
+      return try (0..<collectionView.numberOfSections).map { section in
+        try (0..<collectionView.numberOfItems(inSection: section)).map { item in
+          try text(of: try cell(at: IndexPath(item: item, section: section)))
+        }
+      }
     }
 
-    func text(ofRow indexPath: IndexPath) throws -> String {
-      try text(of: try cell(at: indexPath))
+    func menuButton(ofRow title: String) throws -> UIButton {
+      try #require(views(of: UIButton.self, in: try cell(titled: title)).first)
     }
 
-    func text(ofSupplementary kind: String, inSection section: Int) throws -> String {
+    /// What the menu at the end of a row offers.
+    func choices(ofRow title: String) throws -> [UIAction] {
+      let menu = try #require(try menuButton(ofRow: title).menu)
+      return try menu.children.map { try #require($0 as? UIAction) }
+    }
+
+    func choose(_ choice: String, inRow title: String) throws {
+      let action = try #require(try choices(ofRow: title).first { $0.title == choice })
+      action.performWithSender(nil, target: nil)
+    }
+
+    func dateSwitch() throws -> UISwitch {
+      try #require(views(of: UISwitch.self, in: try cell(titled: "Date and Time")).first)
+    }
+
+    func footer(ofSection section: Int) throws -> String {
       collectionView.layoutIfNeeded()
       return try text(
         of: try #require(
           collectionView.supplementaryView(
-            forElementKind: kind, at: IndexPath(item: 0, section: section))
-            as? UICollectionViewCell))
+            forElementKind: UICollectionView.elementKindSectionFooter,
+            at: IndexPath(item: 0, section: section)) as? UICollectionViewCell))
     }
 
-    func dateSwitch() throws -> UISwitch {
-      func switches(in view: UIView) -> [UISwitch] {
-        view.subviews.flatMap { ($0 as? UISwitch).map { [$0] } ?? switches(in: $0) }
+    private func cell(titled title: String) throws -> UICollectionViewCell {
+      collectionView.layoutIfNeeded()
+      for section in 0..<collectionView.numberOfSections {
+        for item in 0..<collectionView.numberOfItems(inSection: section) {
+          let cell = try cell(at: IndexPath(item: item, section: section))
+          if try text(of: cell) == title {
+            return cell
+          }
+        }
       }
-      return try #require(switches(in: try cell(at: IndexPath(item: 0, section: 1))).first)
+      throw MissingRow(title: title)
+    }
+
+    private func cell(at indexPath: IndexPath) throws -> UICollectionViewCell {
+      try #require(collectionView.cellForItem(at: indexPath))
     }
 
     private func text(of cell: UICollectionViewCell) throws -> String {
       try #require((cell.contentConfiguration as? UIListContentConfiguration)?.text)
     }
+
+    private func views<View: UIView>(of type: View.Type, in view: UIView) -> [View] {
+      view.subviews.flatMap { ($0 as? View).map { [$0] } ?? views(of: type, in: $0) }
+    }
+  }
+
+  private struct MissingRow: Error {
+    let title: String
   }
 }
