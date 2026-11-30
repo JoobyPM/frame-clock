@@ -61,6 +61,43 @@ struct ClockScreenTests {
   }
 
   @Test(.timeLimit(.minutes(1)))
+  func runningAppShowsACodeOfTheSecondTheDigitsShow() async throws {
+    let controller = try await runningClockController()
+    controller.settings.face = .digitsAndQRCode
+    defer { controller.settings = ClockSettings() }
+    controller.view.layoutIfNeeded()
+    let reading = try readingView(in: controller.view)
+    _ = try await nextReading(of: reading, differentFrom: "")
+
+    // Nothing else runs between these two lines, so both see the same frame.
+    let messages = try Snapshot(of: controller.view).qrCodeMessages()
+    let digits = reading.text
+
+    let message = try #require(messages.first)
+    #expect(messages.count == 1)
+    #expect(message.wholeMatch(of: /\d{10}/) != nil)
+    #expect(message.suffix(3) == digits.prefix(3))
+  }
+
+  @Test(.timeLimit(.minutes(1)), arguments: ClockSettings.Face.allCases)
+  func runningAppShowsThePartsOfTheChosenFace(face: ClockSettings.Face) async throws {
+    let controller = try await runningClockController()
+    let screen: UIView = controller.view
+    controller.settings.face = face
+    defer { controller.settings = ClockSettings() }
+    screen.layoutIfNeeded()
+
+    let layout = try expectedLayout(in: screen, settings: ClockSettings(face: face))
+    let reading = try readingView(in: screen)
+    let code = try #require(screen.subviews.compactMap { $0 as? QRCodeView }.first)
+    #expect(reading.isHidden == (layout.reading == nil))
+    #expect(code.isHidden == (layout.qrCode == nil))
+    #expect(reading.isHidden || reading.frame == layout.reading)
+    #expect(code.isHidden || code.frame == layout.qrCode)
+    #expect(!(reading.isHidden && code.isHidden))
+  }
+
+  @Test(.timeLimit(.minutes(1)))
   func runningAppRoundsTheBandLikeTheCornersOfTheScreen() async throws {
     let screen = try await runningClockScreen()
     let band = try bandView(in: screen)
@@ -130,8 +167,13 @@ struct ClockScreenTests {
   }
 
   private func expectedReadingFrame(in screen: UIView) throws -> CGRect {
-    ClockLayout(content: try content(of: screen), readingAspectRatio: ReadingView.aspectRatio)
-      .reading
+    try #require(try expectedLayout(in: screen, settings: ClockSettings()).reading)
+  }
+
+  private func expectedLayout(in screen: UIView, settings: ClockSettings) throws -> ClockLayout {
+    ClockLayout(
+      content: try content(of: screen), settings: settings,
+      readingAspectRatio: ReadingView.aspectRatio)
   }
 
   /// What the band and the safe area leave free.

@@ -15,6 +15,12 @@ enum ClockReading {
     text(unixTenths: Int((unixTime * Double(tenthsPerSecond)).rounded(.down)))
   }
 
+  /// Unix time in whole seconds, written out in full. Its last three digits are the seconds of
+  /// the reading for the same moment.
+  static func wholeSeconds(unixTime: TimeInterval) -> String {
+    String(Int(unixTime.rounded(.down)))
+  }
+
   static func text(unixTenths: Int) -> String {
     precondition(unixTenths >= 0, "Unix time before 1970 has no SSS.d reading")
     let seconds = unixTenths / tenthsPerSecond % secondsModulus

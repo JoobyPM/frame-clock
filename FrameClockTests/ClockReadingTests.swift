@@ -39,4 +39,21 @@ struct ClockReadingTests {
   func truncatesUnixTimeToWholeTenths(unixTime: TimeInterval, expected: String) {
     #expect(ClockReading.text(unixTime: unixTime) == expected)
   }
+
+  @Test(arguments: [
+    (0.0, "0"),
+    (999.96875, "999"),
+    (1_764_517_740.0, "1764517740"),
+    (1_764_517_740.96875, "1764517740"),
+  ])
+  func truncatesUnixTimeToWholeSeconds(unixTime: TimeInterval, expected: String) {
+    #expect(ClockReading.wholeSeconds(unixTime: unixTime) == expected)
+  }
+
+  @Test(arguments: [1_764_517_740.0, 1_764_517_999.96875, 1_764_518_000.5])
+  func wholeSecondsEndInTheDigitsOfTheReading(unixTime: TimeInterval) {
+    let seconds = ClockReading.wholeSeconds(unixTime: unixTime)
+
+    #expect(seconds.suffix(3) == ClockReading.text(unixTime: unixTime).prefix(3))
+  }
 }

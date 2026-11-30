@@ -1,30 +1,61 @@
 import CoreGraphics
 
 /// Where the parts of the clock go inside the area that the band and the safe area leave free.
+/// A part that the settings leave out has no frame.
 struct ClockLayout: Equatable {
   /// Leaves a black margin around the digits so OCR never sees them touch the band.
   private static let marginFraction: CGFloat = 0.05
 
-  let reading: CGRect
+  /// The gap between two parts, as a fraction of the short side.
+  private static let gapFraction: CGFloat = 0.05
 
-  init(content: CGRect, readingAspectRatio: CGFloat) {
+  /// The least share of the height the QR code gets when it stands under the digits. Below
+  /// about this size a camera across the room no longer resolves the modules of the code.
+  private static let minimumQRCodeShare: CGFloat = 0.4
+
+  let reading: CGRect?
+  let qrCode: CGRect?
+
+  init(content: CGRect, settings: ClockSettings, readingAspectRatio: CGFloat) {
     let free = content.insetBy(
       dx: content.width * Self.marginFraction, dy: content.height * Self.marginFraction)
-    let scale = min(free.width / readingAspectRatio, free.height)
-    reading = Self.wholePoints(
-      Self.centred(CGSize(width: scale * readingAspectRatio, height: scale), in: free))
+    let fullReadingHeight = min(free.width / readingAspectRatio, free.height)
+
+    switch settings.face {
+    case .digits:
+      reading = Self.frame(
+        width: fullReadingHeight * readingAspectRatio, height: fullReadingHeight,
+        centredAcross: free, top: free.midY - fullReadingHeight / 2)
+      qrCode = nil
+    case .qrCode:
+      let side = min(free.width, free.height)
+      reading = nil
+      qrCode = Self.frame(
+        width: side, height: side, centredAcross: free, top: free.midY - side / 2)
+    case .digitsAndQRCode:
+      // The digits keep their full size and the code takes the room that is left under them.
+      // Only where that is too little for a code that can be scanned do the digits give way.
+      let gap = min(content.width, content.height) * Self.gapFraction
+      let side = min(
+        free.width,
+        max(free.height - gap - fullReadingHeight, free.height * Self.minimumQRCodeShare))
+      let readingHeight = min(fullReadingHeight, free.height - gap - side)
+      let top = free.midY - (readingHeight + gap + side) / 2
+      reading = Self.frame(
+        width: readingHeight * readingAspectRatio, height: readingHeight,
+        centredAcross: free, top: top)
+      qrCode = Self.frame(
+        width: side, height: side, centredAcross: free, top: top + readingHeight + gap)
+    }
   }
 
-  private static func centred(_ size: CGSize, in rect: CGRect) -> CGRect {
+  /// On whole points, so that whatever is drawn in the frame starts on a pixel boundary and
+  /// stays sharp.
+  private static func frame(
+    width: CGFloat, height: CGFloat, centredAcross rect: CGRect, top: CGFloat
+  ) -> CGRect {
     CGRect(
-      x: rect.midX - size.width / 2, y: rect.midY - size.height / 2,
-      width: size.width, height: size.height)
-  }
-
-  /// Whatever is drawn in a frame on whole points starts on a pixel boundary and stays sharp.
-  private static func wholePoints(_ rect: CGRect) -> CGRect {
-    CGRect(
-      x: rect.minX.rounded(), y: rect.minY.rounded(),
-      width: rect.width.rounded(.down), height: rect.height.rounded(.down))
+      x: (rect.midX - width / 2).rounded(), y: top.rounded(),
+      width: width.rounded(.down), height: height.rounded(.down))
   }
 }

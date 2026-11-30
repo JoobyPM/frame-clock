@@ -74,8 +74,10 @@ struct ReadingViewTests {
     let screen = UIView(frame: CGRect(x: 0, y: 0, width: 1100, height: 750))
     screen.backgroundColor = .black
     let view = ReadingView(
-      frame: ClockLayout(content: screen.bounds, readingAspectRatio: ReadingView.aspectRatio)
-        .reading)
+      frame: ClockLayout(
+        content: screen.bounds, settings: ClockSettings(),
+        readingAspectRatio: ReadingView.aspectRatio
+      ).reading ?? .zero)
     screen.addSubview(view)
     view.layoutIfNeeded()
     view.text = text

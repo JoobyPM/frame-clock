@@ -1,3 +1,4 @@
+import CoreImage
 import Testing
 import UIKit
 import Vision
@@ -65,6 +66,14 @@ struct Snapshot {
   /// point or drops the point, so this is the stable way to check which digits are drawn.
   func recognizedDigits() throws -> String {
     try recognizedText().joined().filter(\.isNumber)
+  }
+
+  /// The message of every QR code a reader finds in the snapshot.
+  /// Read with Core Image, because the barcode reader of Vision does not run in the simulator.
+  func qrCodeMessages() throws -> [String] {
+    let detector = try #require(CIDetector(ofType: CIDetectorTypeQRCode, context: nil))
+    return detector.features(in: CIImage(cgImage: image))
+      .compactMap { ($0 as? CIQRCodeFeature)?.messageString }
   }
 
   private func pixel(at offset: Int) -> Pixel {

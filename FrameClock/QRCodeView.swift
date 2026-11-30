@@ -1,0 +1,72 @@
+import CoreImage.CIFilterBuiltins
+import UIKit
+
+/// A QR code of a short message, in black on a white tile.
+///
+/// Not every reader accepts a light code on a dark ground, so the code does not follow the
+/// black screen around it.
+final class QRCodeView: UIView {
+  /// The clear space the QR standard asks for on every side of a code, in modules.
+  private static let clearSpaceModules = 4
+
+  /// The strongest of the four levels: a reader can lose 30% of the code and still read it.
+  private static let correctionLevel = "H"
+
+  private let context = CIContext()
+  private let codeView = UIView()
+
+  /// The code with one pixel per module, or nil if the message is too long for a QR code.
+  private var code: CGImage? {
+    didSet {
+      codeView.layer.contents = code
+      if code?.width != oldValue?.width {
+        setNeedsLayout()
+      }
+    }
+  }
+
+  var message = "" {
+    didSet {
+      if message != oldValue {
+        code = Self.code(of: message, drawnBy: context)
+      }
+    }
+  }
+
+  override init(frame: CGRect) {
+    super.init(frame: frame)
+    backgroundColor = .white
+    // Each module is one pixel of the image and many pixels of the screen. The default
+    // smoothing would blur every edge between a black module and a white one.
+    codeView.layer.magnificationFilter = .nearest
+    addSubview(codeView)
+  }
+
+  @available(*, unavailable)
+  required init?(coder: NSCoder) {
+    fatalError("init(coder:) has not been implemented")
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    guard let code else { return }
+
+    // Every module covers the same whole number of pixels, so all of them are equally wide
+    // and sharp. The tile around the code only gets wider for it.
+    let scale = traitCollection.displayScale
+    let tileModules = CGFloat(code.width + 2 * Self.clearSpaceModules)
+    let modulePixels = (min(bounds.width, bounds.height) * scale / tileModules).rounded(.down)
+    let sidePixels = CGFloat(code.width) * modulePixels
+    codeView.frame = CGRect(
+      x: ((bounds.width * scale - sidePixels) / 2).rounded() / scale,
+      y: ((bounds.height * scale - sidePixels) / 2).rounded() / scale,
+      width: sidePixels / scale, height: sidePixels / scale)
+  }
+
+  private static func code(of message: String, drawnBy context: CIContext) -> CGImage? {
+    let generator = CIFilter.qrCodeGenerator()
+    generator.message = Data(message.utf8)
+    generator.correctionLevel = correctionLevel
+    return generator.outputImage.flatMap { context.createCGImage($0, from: $0.extent) }
+  }
+}
