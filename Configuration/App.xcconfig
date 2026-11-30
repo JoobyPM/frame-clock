@@ -1,5 +1,9 @@
 PRODUCT_BUNDLE_IDENTIFIER = $(APP_BUNDLE_IDENTIFIER)
 
+// Lets the app keep its settings in iCloud's key-value store, which copies them to the user's
+// other devices. The App ID needs the iCloud capability for it.
+CODE_SIGN_ENTITLEMENTS = Configuration/FrameClock.entitlements
+
 // The Icon Composer document FrameClock/AppIcon.icon.
 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
 

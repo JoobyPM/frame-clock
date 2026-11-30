@@ -267,31 +267,28 @@ struct ClockScreenTests {
 
   @Test
   func aChoiceInTheSettingsPanelChangesTheClockAtOnceAndIsKept() throws {
-    try withScratchDefaults { defaults in
-      let controller = ClockViewController(defaults: defaults)
-      controller.view.frame = CGRect(x: 0, y: 0, width: 1180, height: 820)
-      controller.view.layoutIfNeeded()
+    let defaults = StorageSpy()
+    let controller = detachedClock(defaults: defaults)
+    controller.view.frame = CGRect(x: 0, y: 0, width: 1180, height: 820)
+    controller.view.layoutIfNeeded()
 
-      controller.makeSettingsPanel().change(\.face, to: .qrCode)
+    controller.makeSettingsPanel().change(\.face, to: .qrCode)
 
-      #expect(controller.settings == ClockSettings(face: .qrCode))
-      controller.view.layoutIfNeeded()
-      let reading = try readingView(in: controller.view)
-      #expect(reading.isHidden)
-      #expect(ClockSettings(storedIn: defaults) == ClockSettings(face: .qrCode))
-    }
+    #expect(controller.settings == ClockSettings(face: .qrCode))
+    controller.view.layoutIfNeeded()
+    #expect(try readingView(in: controller.view).isHidden)
+    #expect(ClockSettings(storedIn: defaults) == ClockSettings(face: .qrCode))
   }
 
   @Test
-  func keepsTheSettingsForTheNextLaunch() throws {
-    try withScratchDefaults { defaults in
-      let settings = ClockSettings(face: .digitsAndQRCode, showsDate: true)
-      #expect(ClockViewController(defaults: defaults).settings == ClockSettings())
+  func keepsTheSettingsForTheNextLaunch() {
+    let defaults = StorageSpy()
+    let settings = ClockSettings(face: .digitsAndQRCode, showsDate: true)
+    #expect(detachedClock(defaults: defaults).settings == ClockSettings())
 
-      ClockViewController(defaults: defaults).settings = settings
+    detachedClock(defaults: defaults).settings = settings
 
-      #expect(ClockViewController(defaults: defaults).settings == settings)
-    }
+    #expect(detachedClock(defaults: defaults).settings == settings)
   }
 
   @Test(.timeLimit(.minutes(1)))
@@ -319,7 +316,7 @@ struct ClockScreenTests {
     (1180.0, 200.0),
   ])
   func laysTheBandAroundTheViewAndTheReadingInsideIt(width: Double, height: Double) throws {
-    let controller = ClockViewController()
+    let controller = detachedClock(defaults: StorageSpy())
     controller.view.frame = CGRect(x: 0, y: 0, width: width, height: height)
     controller.view.layoutIfNeeded()
 
@@ -336,6 +333,12 @@ struct ClockScreenTests {
     #expect(try bandView(in: screen).frame == screen.bounds)
     #expect(reading.frame == (try expectedReadingFrame(in: screen)))
     #expect(!reading.frame.isEmpty)
+  }
+
+  /// A clock outside any window, with stores of its own, so that it neither sees nor changes
+  /// the settings of the running app or of iCloud.
+  private func detachedClock(defaults: StorageSpy) -> ClockViewController {
+    ClockViewController(defaults: defaults, cloud: nil, notifications: NotificationCenter())
   }
 
   private func dateAndTimeNow() -> String {

@@ -57,6 +57,30 @@ struct ClockSettingsTests {
     }
   }
 
+  // An earlier version of the app, or another device, may have stored fewer settings.
+  @Test
+  func takesWhatIsNotStoredFromTheGivenDefault() {
+    let storage = StorageSpy(["format": "ss.s", "showsDate": false])
+
+    let settings = ClockSettings(storedIn: storage, default: Self.changed)
+
+    var expected = Self.changed
+    expected.format = .seconds
+    expected.showsDate = false
+    #expect(settings == expected)
+  }
+
+  // `make screenshots` and the tests start the app with settings as launch arguments.
+  @Test(arguments: [
+    (["face": "qrCode"], true),
+    (["showsDate": "YES", "NSDocumentRevisionsDebugMode": "YES"], true),
+    (["AppleLanguages": "(en)"], false),
+    ([:], false),
+  ])
+  func recognisesSettingsAmongLaunchArguments(arguments: [String: String], found: Bool) {
+    #expect(ClockSettings.areAmong(arguments) == found)
+  }
+
   // The App Store asks every app that keeps settings this way to say so in a privacy manifest.
   @Test
   func declaresItsUseOfTheSettingsStoreInThePrivacyManifest() throws {

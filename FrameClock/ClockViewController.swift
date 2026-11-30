@@ -15,7 +15,9 @@ final class ClockViewController: UIViewController {
   private let qrCodeView = QRCodeView()
   private let dateLabel = UILabel()
   private var controlsHiding: Task<Void, Never>?
-  private let defaults: UserDefaults
+  private let defaults: KeyValueStorage
+  private let cloud: KeyValueStorage?
+  private weak var settingsPanel: SettingsViewController?
 
   private lazy var settingsButton = makeControl(symbol: "gearshape", label: "Settings") {
     [unowned self] in showSettings()
@@ -30,16 +32,35 @@ final class ClockViewController: UIViewController {
   var settings: ClockSettings {
     didSet {
       settings.store(in: defaults)
+      // An open panel has to show a change that did not come from it.
+      settingsPanel?.settings = settings
       applyAppearance()
       viewIfLoaded?.setNeedsLayout()
     }
   }
 
-  /// - Parameter defaults: Where the settings are kept from one launch to the next.
-  init(defaults: UserDefaults = .standard) {
+  /// - Parameters:
+  ///   - defaults: Where the settings are kept from one launch to the next.
+  ///   - cloud: Where the settings are kept for the user's other devices, or nil to keep them
+  ///     on this device alone.
+  ///   - notifications: Where a change in `cloud` and the app's return to the foreground are
+  ///     announced.
+  init(defaults: KeyValueStorage, cloud: KeyValueStorage?, notifications: NotificationCenter) {
     self.defaults = defaults
+    self.cloud = cloud
     settings = ClockSettings(storedIn: defaults)
     super.init(nibName: nil, bundle: nil)
+
+    guard let cloud else { return }
+    notifications.addObserver(
+      self, selector: #selector(cloudDidChange),
+      name: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: cloud)
+    notifications.addObserver(
+      self, selector: #selector(appWillEnterForeground),
+      name: UIApplication.willEnterForegroundNotification, object: nil)
+    // Another device may have changed the settings while this app was not running.
+    cloud.synchronize()
+    adoptSettingsFromCloud()
   }
 
   @available(*, unavailable)
@@ -193,7 +214,38 @@ final class ClockViewController: UIViewController {
 
   /// The settings panel, wired so that a choice made in it changes the clock.
   func makeSettingsPanel() -> SettingsViewController {
-    SettingsViewController(settings: settings) { [unowned self] in settings = $0 }
+    let panel = SettingsViewController(settings: settings) { [unowned self] in
+      settings = $0
+      // Only a choice made on this device goes to the others. Settings that came from them
+      // are not sent back, which could undo a newer choice made there.
+      if let cloud {
+        settings.store(in: cloud)
+      }
+    }
+    settingsPanel = panel
+    return panel
+  }
+
+  /// iCloud keeps the choice that was made last on any device. Whatever it holds takes the
+  /// place of what this device has; what it does not hold stays as it is.
+  private func adoptSettingsFromCloud() {
+    guard let cloud else { return }
+    let adopted = ClockSettings(storedIn: cloud, default: settings)
+    if adopted != settings {
+      settings = adopted
+    }
+  }
+
+  // The system announces a change in iCloud on a thread of its own choosing.
+  @objc nonisolated private func cloudDidChange() {
+    Task { @MainActor in adoptSettingsFromCloud() }
+  }
+
+  @objc nonisolated private func appWillEnterForeground() {
+    Task { @MainActor in
+      cloud?.synchronize()
+      adoptSettingsFromCloud()
+    }
   }
 
   private func showSettings() {
