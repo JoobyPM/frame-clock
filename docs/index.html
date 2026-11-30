@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Frame Clock: help and support</title>
+    <meta name="description" content="Frame Clock is a full-screen clock made to be filmed. Free, with no ads and no tracking.">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Frame Clock</h1>
+    <p class="lead">A full-screen clock made to be filmed. Free, with no ads and no tracking.</p>
+
+    <h2>What it is for</h2>
+    <p>
+      Put an iPad or iPhone running Frame Clock in the shot while you record video. Afterwards
+      every frame of the video shows the time at which it was filmed. You can measure how long
+      something took, compare a screen with the real event, or line up recordings from several
+      cameras.
+    </p>
+
+    <h2>How to read a frame</h2>
+    <dl>
+      <dt>The digits</dt>
+      <dd>
+        Seconds and tenths of a second, such as <code>947.3</code>. The seconds are the last three
+        digits of Unix time (the number of seconds since 1 January 1970, UTC), so they count from
+        000.0 to 999.9 and start again every 16 minutes and 40 seconds.
+      </dd>
+      <dt>The band</dt>
+      <dd>
+        The coloured band around the screen is a second hand. Each second a new colour starts at
+        the top centre and runs clockwise once around the screen, painting over the colour of the
+        second before. Even seconds are blue and odd seconds are orange.
+      </dd>
+      <dt>The fraction of the second</dt>
+      <dd>
+        Measure how far the leading edge of the new colour has travelled from the top centre,
+        clockwise along the middle of the band, and divide by the length of the whole loop. A
+        leading edge half-way round means half a second.
+      </dd>
+    </dl>
+
+    <h2>Questions</h2>
+    <dl>
+      <dt>How precise is it?</dt>
+      <dd>
+        The clock is redrawn on every refresh of the display and shows the time at which that
+        picture appears on the screen. The band therefore moves in steps of one refresh: 16.7
+        milliseconds on a 60 Hz display and 8.3 milliseconds on a 120 Hz display.
+      </dd>
+      <dt>How accurate is the time itself?</dt>
+      <dd>
+        Frame Clock follows the clock of your device, which the system keeps in step over the
+        network. Any error in that clock is an error in the reading. Time differences between two
+        frames of the same recording are not affected.
+      </dd>
+      <dt>Which camera settings work best?</dt>
+      <dd>
+        Use a shutter speed of 1/250 s or faster. A slower shutter smears the leading edge of the
+        band over the distance it travels during the exposure.
+      </dd>
+      <dt>Can software read it?</dt>
+      <dd>
+        Yes. Text recognition reads the digits in nearly every frame. Restrict it to digits, take
+        the four digits it finds, and drop any frame whose reading does not continue the sequence
+        of its neighbours. If the device nearly fills the picture, scale the picture down first.
+      </dd>
+      <dt>Will the screen switch off?</dt>
+      <dd>No. The screen stays awake for as long as Frame Clock is open.</dd>
+      <dt>Where is this information in the app?</dt>
+      <dd>Tap the screen, then tap the info button that appears in the corner.</dd>
+    </dl>
+
+    <h2>Contact</h2>
+    <p>
+      For questions, problems and ideas, please
+      <a href="https://github.com/JoobyPM/frame-clock/issues">open an issue on GitHub</a>.
+    </p>
+
+    <footer>
+      <a href="privacy.html">Privacy policy</a> ·
+      <a href="https://github.com/JoobyPM/frame-clock">Source code</a>
+    </footer>
+  </body>
+</html>

@@ -54,6 +54,36 @@ struct ClockScreenTests {
     #expect(reading.frame == band.innerFrame)
   }
 
+  @Test(.timeLimit(.minutes(1)))
+  func tappingTheScreenRevealsAnInfoButtonThatHidesItselfAgain() async throws {
+    let controller = try await runningClockController()
+    let button = try infoButton(in: controller.view)
+
+    controller.touchesEnded([], with: nil)
+
+    #expect(button.alpha == 1)
+    while button.alpha > 0 {
+      try await Task.sleep(for: .milliseconds(50))
+    }
+  }
+
+  @Test(.timeLimit(.minutes(1)))
+  func theInfoButtonOpensTheInfoPanel() async throws {
+    let controller = try await runningClockController()
+    controller.touchesEnded([], with: nil)
+
+    try infoButton(in: controller.view).sendActions(for: .primaryActionTriggered)
+    while controller.presentedViewController == nil {
+      try await Task.sleep(for: .milliseconds(10))
+    }
+
+    let navigation = try #require(controller.presentedViewController as? UINavigationController)
+    #expect(navigation.topViewController is InfoViewController)
+    await withCheckedContinuation { continuation in
+      controller.dismiss(animated: false) { continuation.resume() }
+    }
+  }
+
   @Test(arguments: [
     (1180.0, 820.0),
     (820.0, 1180.0),
@@ -72,16 +102,24 @@ struct ClockScreenTests {
   }
 
   private func runningClockScreen() async throws -> UIView {
+    try await runningClockController().view
+  }
+
+  private func runningClockController() async throws -> ClockViewController {
     while true {
       let controllers = UIApplication.shared.connectedScenes
         .compactMap { $0 as? UIWindowScene }
         .flatMap(\.windows)
         .compactMap { $0.rootViewController as? ClockViewController }
-      if let screen = controllers.first?.view, screen.bounds.width > 0 {
-        return screen
+      if let controller = controllers.first, controller.view.bounds.width > 0 {
+        return controller
       }
       try await Task.sleep(for: .milliseconds(10))
     }
+  }
+
+  private func infoButton(in screen: UIView) throws -> UIButton {
+    try #require(screen.subviews.compactMap { $0 as? UIButton }.first)
   }
 
   private func readingView(in screen: UIView) throws -> ReadingView {

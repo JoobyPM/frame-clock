@@ -3,8 +3,17 @@ import UIKit
 /// Full-screen wall-clock reading inside a per-second border sweep, redrawn on every display
 /// refresh.
 final class ClockViewController: UIViewController {
+  /// Long enough to find and press the info button, short enough that a stray touch during a
+  /// recording puts it in only a few seconds of footage.
+  private static let controlsVisibleDuration: Duration = .seconds(4)
+
+  private static let infoButtonSize: CGFloat = 44
+  private static let infoButtonMargin: CGFloat = 8
+
   private let borderView = SweepBorderView()
   private let readingView = ReadingView()
+  private let infoButton = UIButton(configuration: .plain())
+  private var controlsHiding: Task<Void, Never>?
 
   override var prefersStatusBarHidden: Bool { true }
 
@@ -16,9 +25,23 @@ final class ClockViewController: UIViewController {
     view.addSubview(borderView)
     view.addSubview(readingView)
 
+    infoButton.configuration?.image = UIImage(systemName: "info.circle")
+    infoButton.configuration?.preferredSymbolConfigurationForImage = .init(pointSize: 28)
+    infoButton.configuration?.baseForegroundColor = .lightGray
+    infoButton.accessibilityLabel = "About this clock"
+    infoButton.alpha = 0
+    infoButton.addAction(
+      UIAction { [unowned self] _ in showInfo() }, for: .primaryActionTriggered)
+    view.addSubview(infoButton)
+
     // The link retains this controller, which is intended: the clock is the app's only screen
     // and runs for the whole life of the process.
     CADisplayLink(target: self, selector: #selector(renderFrame)).add(to: .main, forMode: .common)
+  }
+
+  override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+    revealControls()
   }
 
   override func viewDidLayoutSubviews() {
@@ -27,11 +50,21 @@ final class ClockViewController: UIViewController {
       in: view.bounds, safeAreaInsets: view.safeAreaInsets,
       idiom: traitCollection.userInterfaceIdiom)
     readingView.frame = borderView.innerFrame
+
+    let inset = Self.infoButtonSize + Self.infoButtonMargin
+    infoButton.frame = CGRect(
+      x: readingView.frame.maxX - inset, y: readingView.frame.maxY - inset,
+      width: Self.infoButtonSize, height: Self.infoButtonSize)
   }
 
   override func viewSafeAreaInsetsDidChange() {
     super.viewSafeAreaInsetsDidChange()
     view.setNeedsLayout()
+  }
+
+  override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+    super.touchesEnded(touches, with: event)
+    revealControls()
   }
 
   @objc private func renderFrame(_ link: CADisplayLink) {
@@ -40,5 +73,19 @@ final class ClockViewController: UIViewController {
       wallClockNow: Date().timeIntervalSince1970, mediaTimeNow: CACurrentMediaTime())
     readingView.text = ClockReading.text(unixTime: unixTime)
     borderView.show(SecondSweep(unixTime: unixTime))
+  }
+
+  /// Shows the info button, then hides it again so nothing but the clock stays in the shot.
+  private func revealControls() {
+    controlsHiding?.cancel()
+    infoButton.alpha = 1
+    controlsHiding = Task {
+      guard (try? await Task.sleep(for: Self.controlsVisibleDuration)) != nil else { return }
+      UIView.animate(withDuration: 0.3) { self.infoButton.alpha = 0 }
+    }
+  }
+
+  private func showInfo() {
+    present(UINavigationController(rootViewController: InfoViewController()), animated: true)
   }
 }

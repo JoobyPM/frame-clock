@@ -1,0 +1,78 @@
+import UIKit
+
+/// Explains what the clock shows and links to the privacy policy and the support page.
+final class InfoViewController: UIViewController {
+  private static let sections: [(title: String, body: String)] = [
+    (
+      "What it is for",
+      "Put this screen in the shot while you record video. Afterwards every frame of the video "
+        + "shows the time at which it was filmed, so you can measure how long things took or "
+        + "line up several recordings."
+    ),
+    (
+      "The digits",
+      "The digits show seconds and tenths of a second. They are the last three digits of Unix "
+        + "time, the number of seconds since 1 January 1970 (UTC), so they count from 000.0 to "
+        + "999.9 and start again every 16 minutes and 40 seconds."
+    ),
+    (
+      "The band",
+      "The coloured band is a second hand. Each second a new colour starts at the top centre "
+        + "and runs clockwise once around the screen. Even seconds are blue and odd seconds are "
+        + "orange. The position of the leading edge shows the fraction of the second far more "
+        + "finely than the digits do."
+    ),
+    (
+      "Accuracy",
+      "The clock follows this device's own clock, which the system keeps in step over the "
+        + "network. Every refresh of the display shows the time at which that picture appears "
+        + "on the screen."
+    ),
+    (
+      "Privacy",
+      "Frame Clock collects no data. It has no accounts, no ads and no analytics, and it never "
+        + "uses the network."
+    ),
+  ]
+
+  private static let links: [(title: String, url: URL)] = [
+    ("Privacy Policy", AppLinks.privacyPolicy),
+    ("Help and Support", AppLinks.support),
+  ]
+
+  private static var text: NSAttributedString {
+    let heading: [NSAttributedString.Key: Any] = [
+      .font: UIFont.preferredFont(forTextStyle: .headline), .foregroundColor: UIColor.label,
+    ]
+    let body: [NSAttributedString.Key: Any] = [
+      .font: UIFont.preferredFont(forTextStyle: .body), .foregroundColor: UIColor.label,
+    ]
+    let text = NSMutableAttributedString()
+    for section in sections {
+      text.append(NSAttributedString(string: section.title + "\n", attributes: heading))
+      text.append(NSAttributedString(string: section.body + "\n\n", attributes: body))
+    }
+    for link in links {
+      let linked = body.merging([.link: link.url]) { _, link in link }
+      text.append(NSAttributedString(string: link.title, attributes: linked))
+      text.append(NSAttributedString(string: "\n\n", attributes: body))
+    }
+    return text
+  }
+
+  override func loadView() {
+    let textView = UITextView()
+    textView.isEditable = false
+    textView.attributedText = Self.text
+    textView.textContainerInset = UIEdgeInsets(top: 20, left: 16, bottom: 20, right: 16)
+    view = textView
+  }
+
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    title = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
+    navigationItem.rightBarButtonItem = UIBarButtonItem(
+      systemItem: .done,
+      primaryAction: UIAction { [unowned self] _ in dismiss(animated: true) })
+  }
+}
