@@ -3,6 +3,12 @@ import UIKit
 
 @testable import FrameClock
 
+/// Carries a refused rotation request out of the system's callback.
+@MainActor
+private final class Refusal {
+  var error: (any Error)?
+}
+
 /// Serialized because the tests share the one running app window, and one of them rotates it.
 @MainActor
 @Suite(.serialized)
@@ -141,13 +147,35 @@ struct ClockScreenTests {
 
   private func rotate(_ screen: UIView, toLandscape landscape: Bool) async throws {
     let scene = try #require(screen.window?.windowScene)
-    scene.requestGeometryUpdate(
-      .iOS(interfaceOrientations: landscape ? .landscapeRight : .portrait))
-    while (screen.bounds.width > screen.bounds.height) != landscape {
-      try await Task.sleep(for: .milliseconds(10))
+    let refusal = Refusal()
+    let deadline = ContinuousClock.now + .seconds(30)
+    var settled: (bounds: CGRect, safeAreaInsets: UIEdgeInsets)?
+    var unchangedPolls = 0
+
+    // Rotated means the geometry has reached the wanted orientation and then stopped changing.
+    while unchangedPolls < 3 {
+      if (screen.bounds.width > screen.bounds.height) != landscape {
+        // The system refuses a request made while an earlier rotation is still running, so the
+        // request is repeated until it is honoured.
+        scene.requestGeometryUpdate(
+          .iOS(interfaceOrientations: landscape ? .landscapeRight : .portrait)
+        ) { error in
+          Task { @MainActor in refusal.error = error }
+        }
+        settled = nil
+      } else if let geometry = settled, geometry.bounds == screen.bounds,
+        geometry.safeAreaInsets == screen.safeAreaInsets
+      {
+        unchangedPolls += 1
+      } else {
+        settled = (screen.bounds, screen.safeAreaInsets)
+        unchangedPolls = 0
+      }
+      try #require(
+        ContinuousClock.now < deadline,
+        "the screen did not rotate; last refusal: \(String(describing: refusal.error))")
+      try await Task.sleep(for: .milliseconds(200))
     }
-    // The safe area settles with the rotation animation, not with the first bounds change.
-    try await Task.sleep(for: .seconds(1))
     screen.layoutIfNeeded()
   }
 }
