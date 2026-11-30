@@ -5,12 +5,43 @@ import UIKit
 
 @MainActor
 struct ReadingViewTests {
-  @Test(arguments: ["012.3", "456.7", "890.1"])
-  func drawsDigitsThatOCRReadsBackInOrder(text: String) throws {
-    let screen = screen(showing: text)
+  @Test(arguments: ["012.3", "456.7", "890.1"], [UIUserInterfaceStyle.dark, .light])
+  func drawsDigitsThatOCRReadsBackInOrder(text: String, style: UIUserInterfaceStyle) throws {
+    let screen = screen(showing: text, style: style)
 
     let recognized = try Snapshot(of: screen).recognizedDigits()
     #expect(recognized == text.filter(\.isNumber))
+  }
+
+  @Test(arguments: [UIUserInterfaceStyle.dark, .light])
+  func drawsWhiteDigitsInTheDarkAppearanceAndBlackOnesInTheLight(style: UIUserInterfaceStyle)
+    throws
+  {
+    let snapshot = try Snapshot(of: screen(showing: "012.3", style: style))
+
+    #expect(snapshot.hasPixel { $0.isWhite })
+    #expect(snapshot.hasPixel { $0.isBlack })
+    // The corner of the screen is background.
+    #expect(
+      style == .dark ? snapshot.pixel(x: 2, y: 2).isBlack : snapshot.pixel(x: 2, y: 2).isWhite)
+  }
+
+  @Test
+  func redrawsTheDigitsWhenTheAppearanceChanges() throws {
+    let view = readingView()
+    view.overrideUserInterfaceStyle = .dark
+    view.updateTraitsIfNeeded()
+    view.text = "888.8"
+    view.layoutIfNeeded()
+    #expect(try Snapshot(of: view).hasPixel { $0.isWhite })
+
+    view.overrideUserInterfaceStyle = .light
+    view.updateTraitsIfNeeded()
+    view.layoutIfNeeded()
+
+    let snapshot = try Snapshot(of: view)
+    #expect(snapshot.hasPixel { $0.isBlack })
+    #expect(!snapshot.hasPixel { $0.isWhite })
   }
 
   @Test
@@ -68,17 +99,19 @@ struct ReadingViewTests {
     #expect(zip(first, again).allSatisfy { $0 === $1 })
   }
 
-  /// The reading as the clock lays it out, on black with a margin around it, which is how OCR
-  /// gets to see it.
-  private func screen(showing text: String) -> UIView {
+  /// The reading as the clock lays it out, on the clock's background with a margin around it,
+  /// which is how OCR gets to see it.
+  private func screen(showing text: String, style: UIUserInterfaceStyle = .dark) -> UIView {
     let screen = UIView(frame: CGRect(x: 0, y: 0, width: 1100, height: 750))
-    screen.backgroundColor = .black
+    screen.overrideUserInterfaceStyle = style
+    screen.backgroundColor = .clockBackground
     let view = ReadingView(
       frame: ClockLayout(
         content: screen.bounds, settings: ClockSettings(),
         readingAspectRatio: ReadingView.aspectRatio
       ).reading ?? .zero)
     screen.addSubview(view)
+    screen.updateTraitsIfNeeded()
     view.layoutIfNeeded()
     view.text = text
     return screen

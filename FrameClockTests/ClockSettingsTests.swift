@@ -6,15 +6,18 @@ import Testing
 @MainActor
 struct ClockSettingsTests {
   @Test
-  func startsWithTheDigitsAloneWhenNothingIsStored() throws {
+  func startsWithTheDigitsAloneInTheDarkAppearanceWhenNothingIsStored() throws {
     try withScratchDefaults { defaults in
-      #expect(ClockSettings(storedIn: defaults) == ClockSettings(face: .digits, showsDate: false))
+      #expect(
+        ClockSettings(storedIn: defaults)
+          == ClockSettings(face: .digits, showsDate: false, appearance: .dark))
     }
   }
 
-  @Test(arguments: ClockSettings.Face.allCases, [true, false])
-  func readsBackWhatItStored(face: ClockSettings.Face, showsDate: Bool) throws {
-    let settings = ClockSettings(face: face, showsDate: showsDate)
+  @Test(arguments: ClockSettings.Face.allCases, ClockSettings.Appearance.allCases)
+  func readsBackWhatItStored(face: ClockSettings.Face, appearance: ClockSettings.Appearance) throws
+  {
+    let settings = ClockSettings(face: face, showsDate: face != .digits, appearance: appearance)
 
     try withScratchDefaults { defaults in
       settings.store(in: defaults)
@@ -23,14 +26,19 @@ struct ClockSettingsTests {
     }
   }
 
-  // A later version of the app may store a face that this one has never heard of.
-  @Test
-  func showsTheDigitsWhenTheStoredFaceIsUnknown() throws {
+  // A later version of the app may store a choice that this one has never heard of.
+  @Test(arguments: [
+    ("face", ClockSettings(face: .digits, showsDate: true, appearance: .light)),
+    ("appearance", ClockSettings(face: .qrCode, showsDate: true, appearance: .dark)),
+  ])
+  func fallsBackToTheDefaultWhereTheStoredChoiceIsUnknown(key: String, expected: ClockSettings)
+    throws
+  {
     try withScratchDefaults { defaults in
-      ClockSettings(face: .qrCode, showsDate: true).store(in: defaults)
-      defaults.set("hologram", forKey: "face")
+      ClockSettings(face: .qrCode, showsDate: true, appearance: .light).store(in: defaults)
+      defaults.set("hologram", forKey: key)
 
-      #expect(ClockSettings(storedIn: defaults) == ClockSettings(face: .digits, showsDate: true))
+      #expect(ClockSettings(storedIn: defaults) == expected)
     }
   }
 

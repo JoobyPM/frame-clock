@@ -1,10 +1,8 @@
 import CoreImage.CIFilterBuiltins
 import UIKit
 
-/// A QR code of a short message, in black on a white tile.
-///
-/// Not every reader accepts a light code on a dark ground, so the code does not follow the
-/// black screen around it.
+/// A QR code of a short message, in the colours of the clock: light on dark in the dark
+/// appearance, dark on light in the light one.
 final class QRCodeView: UIView {
   /// The clear space the QR standard asks for on every side of a code, in modules.
   private static let clearSpaceModules = 4
@@ -28,18 +26,22 @@ final class QRCodeView: UIView {
   var message = "" {
     didSet {
       if message != oldValue {
-        code = Self.code(of: message, drawnBy: context)
+        drawCode()
       }
     }
   }
 
   override init(frame: CGRect) {
     super.init(frame: frame)
-    backgroundColor = .white
+    backgroundColor = .clockBackground
     // Each module is one pixel of the image and many pixels of the screen. The default
-    // smoothing would blur every edge between a black module and a white one.
+    // smoothing would blur every edge between two modules.
     codeView.layer.magnificationFilter = .nearest
     addSubview(codeView)
+    // The colours of the code are part of its image.
+    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: QRCodeView, _) in
+      view.drawCode()
+    }
   }
 
   @available(*, unavailable)
@@ -63,10 +65,15 @@ final class QRCodeView: UIView {
       width: sidePixels / scale, height: sidePixels / scale)
   }
 
-  private static func code(of message: String, drawnBy context: CIContext) -> CGImage? {
+  private func drawCode() {
     let generator = CIFilter.qrCodeGenerator()
     generator.message = Data(message.utf8)
-    generator.correctionLevel = correctionLevel
-    return generator.outputImage.flatMap { context.createCGImage($0, from: $0.extent) }
+    generator.correctionLevel = Self.correctionLevel
+    // The generator draws black modules on white.
+    let colours = CIFilter.falseColor()
+    colours.inputImage = generator.outputImage
+    colours.color0 = CIColor(color: UIColor.clockForeground.resolvedColor(with: traitCollection))
+    colours.color1 = CIColor(color: UIColor.clockBackground.resolvedColor(with: traitCollection))
+    code = colours.outputImage.flatMap { context.createCGImage($0, from: $0.extent) }
   }
 }

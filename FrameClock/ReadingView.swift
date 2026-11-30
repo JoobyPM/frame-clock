@@ -1,6 +1,6 @@
 import UIKit
 
-/// The reading in white digits, drawn from one pre-rendered image per character.
+/// The reading in large digits, drawn from one pre-rendered image per character.
 ///
 /// Rasterising digits this large takes longer than one 120 Hz refresh, so a label that redraws
 /// whenever a digit changes puts that frame on screen late. Swapping in a cached image is free.
@@ -51,6 +51,10 @@ final class ReadingView: UIView {
   override init(frame: CGRect) {
     super.init(frame: frame)
     cells.forEach(addSubview)
+    // The colour of the digits is part of their images, which the next layout renders anew.
+    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ReadingView, _) in
+      view.setNeedsLayout()
+    }
   }
 
   @available(*, unavailable)
@@ -92,7 +96,7 @@ final class ReadingView: UIView {
 
   private func glyphImage(of character: Character, in font: UIFont, ink: Ink) -> UIImage {
     let format = UIGraphicsImageRendererFormat(for: traitCollection)
-    // White on transparent needs no wide colour; the default would double the memory.
+    // Black or white on transparent needs no wide colour; the default would double the memory.
     format.preferredRange = .standard
     let size = Self.glyphSize(of: character, in: font, ink: ink)
     return UIGraphicsImageRenderer(size: size, format: format).image { _ in
@@ -100,7 +104,10 @@ final class ReadingView: UIView {
       // baseline. Shifting it up puts the top of the digits at the top of the image.
       (String(character) as NSString).draw(
         at: CGPoint(x: 0, y: ink.aboveBaseline - font.ascender),
-        withAttributes: [.font: font, .foregroundColor: UIColor.white])
+        withAttributes: [
+          .font: font,
+          .foregroundColor: UIColor.clockForeground.resolvedColor(with: traitCollection),
+        ])
     }
   }
 

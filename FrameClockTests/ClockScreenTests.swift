@@ -24,20 +24,46 @@ struct ClockScreenTests {
     #expect(second.wholeMatch(of: /\d{3}\.\d/) != nil)
   }
 
-  @Test(.timeLimit(.minutes(1)))
-  func runningAppDrawsWhiteDigitsOnBlackInsideAColouredBand() async throws {
-    let screen = try await runningClockScreen()
-    let reading = try readingView(in: screen)
+  @Test(
+    .timeLimit(.minutes(1)),
+    arguments: [(ClockSettings.Appearance.dark, true), (.light, false)])
+  func runningAppDrawsTheDigitsInsideAColouredBandInTheChosenAppearance(
+    appearance: ClockSettings.Appearance, isDark: Bool
+  ) async throws {
+    let controller = try await runningClockController()
+    let screen: UIView = controller.view
+    controller.settings.appearance = appearance
+    defer { controller.settings = ClockSettings() }
+    try #require(screen.window).updateTraitsIfNeeded()
+    screen.layoutIfNeeded()
     let band = try bandView(in: screen)
-    _ = try await nextReading(of: reading, differentFrom: "")
+    _ = try await nextReading(of: try readingView(in: screen), differentFrom: "")
 
     let snapshot = try Snapshot(of: screen)
 
     let bandEdge = snapshot.pixel(x: Int(band.frame.minX) + 2, y: Int(band.frame.midY))
     let besideTheBand = snapshot.pixel(x: Int(band.innerFrame.minX) + 2, y: Int(band.frame.midY))
     #expect(bandEdge.isBlue || bandEdge.isOrange)
-    #expect(besideTheBand.isBlack)
-    #expect(snapshot.hasWhitePixel)
+    #expect(isDark ? besideTheBand.isBlack : besideTheBand.isWhite)
+    #expect(snapshot.hasPixel { isDark ? $0.isWhite : $0.isBlack })
+  }
+
+  @Test(
+    .timeLimit(.minutes(1)),
+    arguments: [
+      (ClockSettings.Appearance.dark, UIUserInterfaceStyle.dark), (.light, .light),
+      (.system, .unspecified),
+    ])
+  func runningAppAppliesTheChosenAppearanceToItsWholeWindow(
+    appearance: ClockSettings.Appearance, style: UIUserInterfaceStyle
+  ) async throws {
+    let controller = try await runningClockController()
+    #expect(controller.view.window?.overrideUserInterfaceStyle == .dark)
+
+    controller.settings.appearance = appearance
+    defer { controller.settings = ClockSettings() }
+
+    #expect(controller.view.window?.overrideUserInterfaceStyle == style)
   }
 
   @Test(.timeLimit(.minutes(1)))
@@ -271,8 +297,10 @@ struct ClockScreenTests {
         // A test run that was cut short may have left its settings stored on the simulator.
         if controller.settings != ClockSettings() {
           controller.settings = ClockSettings()
-          controller.view.layoutIfNeeded()
         }
+        // The test before this one may have changed the settings back without a layout since.
+        controller.view.window?.updateTraitsIfNeeded()
+        controller.view.layoutIfNeeded()
         return controller
       }
       try await Task.sleep(for: .milliseconds(10))

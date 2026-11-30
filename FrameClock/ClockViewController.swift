@@ -30,6 +30,7 @@ final class ClockViewController: UIViewController {
   var settings: ClockSettings {
     didSet {
       settings.store(in: defaults)
+      applyAppearance()
       viewIfLoaded?.setNeedsLayout()
     }
   }
@@ -52,7 +53,7 @@ final class ClockViewController: UIViewController {
 
   override func viewDidLoad() {
     super.viewDidLoad()
-    view.backgroundColor = .black
+    view.backgroundColor = .clockBackground
     if #available(iOS 26.0, *) {
       // Makes the view's effective corner radius that of the screen or window it fills.
       view.cornerConfiguration = .corners(radius: .containerConcentric())
@@ -60,7 +61,7 @@ final class ClockViewController: UIViewController {
     view.addSubview(borderView)
     view.addSubview(readingView)
     view.addSubview(qrCodeView)
-    dateLabel.textColor = .white
+    dateLabel.textColor = .clockForeground
     dateLabel.textAlignment = .center
     view.addSubview(dateLabel)
 
@@ -72,6 +73,12 @@ final class ClockViewController: UIViewController {
     // Every refresh the display can make is a finer step of the band, so ask for all of them.
     link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
     link.add(to: .main, forMode: .common)
+  }
+
+  /// The first moment at which the view has a window, and still before it is first drawn.
+  override func viewIsAppearing(_ animated: Bool) {
+    super.viewIsAppearing(animated)
+    applyAppearance()
   }
 
   override func viewDidAppear(_ animated: Bool) {
@@ -132,6 +139,11 @@ final class ClockViewController: UIViewController {
     borderView.show(SecondSweep(unixTime: unixTime))
   }
 
+  /// Set on the window, so that the panels the clock presents follow it too.
+  private func applyAppearance() {
+    viewIfLoaded?.window?.overrideUserInterfaceStyle = settings.appearance.interfaceStyle
+  }
+
   /// A part of the clock that the layout leaves out is hidden.
   private func place(_ part: UIView, in frame: CGRect?) {
     part.isHidden = frame == nil
@@ -162,7 +174,7 @@ final class ClockViewController: UIViewController {
     var configuration = UIButton.Configuration.plain()
     configuration.image = UIImage(systemName: symbol)
     configuration.preferredSymbolConfigurationForImage = .init(pointSize: 28)
-    configuration.baseForegroundColor = .lightGray
+    configuration.baseForegroundColor = .secondaryLabel
     let control = UIButton(configuration: configuration, primaryAction: UIAction { _ in action() })
     control.accessibilityLabel = label
     control.alpha = 0
@@ -200,5 +212,15 @@ final class ClockViewController: UIViewController {
     // The default sheet on iPad is too short to show the links at the end of the text.
     panel.modalPresentationStyle = .pageSheet
     present(panel, animated: true)
+  }
+}
+
+extension ClockSettings.Appearance {
+  fileprivate var interfaceStyle: UIUserInterfaceStyle {
+    switch self {
+    case .dark: .dark
+    case .light: .light
+    case .system: .unspecified
+    }
   }
 }

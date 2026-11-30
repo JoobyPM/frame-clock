@@ -46,8 +46,8 @@ struct Snapshot {
     self.bytes = bytes
   }
 
-  var hasWhitePixel: Bool {
-    stride(from: 0, to: bytes.count, by: Self.bytesPerPixel).contains { pixel(at: $0).isWhite }
+  func hasPixel(where matches: (Pixel) -> Bool) -> Bool {
+    stride(from: 0, to: bytes.count, by: Self.bytesPerPixel).contains { matches(pixel(at: $0)) }
   }
 
   func pixel(x: Int, y: Int) -> Pixel {

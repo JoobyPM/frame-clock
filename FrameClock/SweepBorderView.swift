@@ -9,7 +9,7 @@ final class SweepBorderView: UIView {
   private static let thicknessFraction: CGFloat = 0.05
 
   // Complementary hues at moderate saturation: easy to tell apart on video without outshining
-  // the white digits.
+  // the digits.
   private static let evenSecondColor = UIColor(red: 0.35, green: 0.60, blue: 0.90, alpha: 1)
   private static let oddSecondColor = UIColor(red: 0.90, green: 0.65, blue: 0.35, alpha: 1)
 

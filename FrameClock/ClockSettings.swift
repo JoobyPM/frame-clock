@@ -9,11 +9,20 @@ struct ClockSettings: Equatable {
     case qrCode
   }
 
+  enum Appearance: String, CaseIterable {
+    case dark
+    case light
+    /// Whichever of the two the device is using.
+    case system
+  }
+
   private static let faceKey = "face"
   private static let showsDateKey = "showsDate"
+  private static let appearanceKey = "appearance"
 
   var face = Face.digits
   var showsDate = false
+  var appearance = Appearance.dark
 }
 
 extension ClockSettings {
@@ -22,11 +31,13 @@ extension ClockSettings {
   init(storedIn defaults: UserDefaults) {
     self.init(
       face: defaults.string(forKey: Self.faceKey).flatMap(Face.init) ?? .digits,
-      showsDate: defaults.bool(forKey: Self.showsDateKey))
+      showsDate: defaults.bool(forKey: Self.showsDateKey),
+      appearance: defaults.string(forKey: Self.appearanceKey).flatMap(Appearance.init) ?? .dark)
   }
 
   func store(in defaults: UserDefaults) {
     defaults.set(face.rawValue, forKey: Self.faceKey)
     defaults.set(showsDate, forKey: Self.showsDateKey)
+    defaults.set(appearance.rawValue, forKey: Self.appearanceKey)
   }
 }
