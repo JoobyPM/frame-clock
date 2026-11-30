@@ -16,7 +16,19 @@ final class SweepBorderView: UIView {
   private let previousSecondBand = CAShapeLayer()
   private let currentSecondBand = CAShapeLayer()
 
-  /// The area the band leaves free.
+  /// The radius of the corners of the screen this view fills, or zero if they are square.
+  ///
+  /// The screen cuts the band's outer corners to its own shape. The band rounds its inner
+  /// corners about the same centres, so it keeps its thickness all the way round.
+  var outerCornerRadius: CGFloat = 0 {
+    didSet {
+      if outerCornerRadius != oldValue {
+        setNeedsLayout()
+      }
+    }
+  }
+
+  /// The rectangle the band leaves free, ignoring any rounding of its inner corners.
   var innerFrame: CGRect {
     frame.insetBy(dx: bandThickness, dy: bandThickness)
   }
@@ -44,12 +56,29 @@ final class SweepBorderView: UIView {
   override func layoutSubviews() {
     super.layoutSubviews()
     let centreLine = bounds.insetBy(dx: bandThickness / 2, dy: bandThickness / 2)
+    // Where the screen's corners are no rounder than the band is thick, the inner corners
+    // stay square.
+    let innerRadius = max(0, outerCornerRadius - bandThickness)
+    let radius =
+      innerRadius > 0
+      ? min(innerRadius + bandThickness / 2, centreLine.width / 2, centreLine.height / 2) : 0
+
+    // Clockwise from the top centre, which is where each second's sweep starts.
+    let arcCentres = [
+      CGPoint(x: centreLine.maxX - radius, y: centreLine.minY + radius),
+      CGPoint(x: centreLine.maxX - radius, y: centreLine.maxY - radius),
+      CGPoint(x: centreLine.minX + radius, y: centreLine.maxY - radius),
+      CGPoint(x: centreLine.minX + radius, y: centreLine.minY + radius),
+    ]
     let perimeter = UIBezierPath()
     perimeter.move(to: CGPoint(x: centreLine.midX, y: centreLine.minY))
-    perimeter.addLine(to: CGPoint(x: centreLine.maxX, y: centreLine.minY))
-    perimeter.addLine(to: CGPoint(x: centreLine.maxX, y: centreLine.maxY))
-    perimeter.addLine(to: CGPoint(x: centreLine.minX, y: centreLine.maxY))
-    perimeter.addLine(to: CGPoint(x: centreLine.minX, y: centreLine.minY))
+    for (index, centre) in arcCentres.enumerated() {
+      let startAngle = CGFloat(index - 1) * .pi / 2
+      // Also draws the straight side that leads up to the arc.
+      perimeter.addArc(
+        withCenter: centre, radius: radius, startAngle: startAngle,
+        endAngle: startAngle + .pi / 2, clockwise: true)
+    }
     perimeter.close()
 
     withoutImplicitAnimation {

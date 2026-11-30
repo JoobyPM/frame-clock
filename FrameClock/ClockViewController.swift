@@ -22,6 +22,10 @@ final class ClockViewController: UIViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = .black
+    if #available(iOS 26.0, *) {
+      // Makes the view's effective corner radius that of the screen or window it fills.
+      view.cornerConfiguration = .corners(radius: .containerConcentric())
+    }
     view.addSubview(borderView)
     view.addSubview(readingView)
 
@@ -47,12 +51,21 @@ final class ClockViewController: UIViewController {
     revealControls()
   }
 
+  /// The system calls this again whenever a value read here changes. Before iOS 26 there is no
+  /// way to ask how round the screen's corners are, so there the band keeps square corners.
+  @available(iOS 26.0, *)
+  override func updateProperties() {
+    super.updateProperties()
+    borderView.outerCornerRadius = view.effectiveRadius(corner: .allCorners)
+  }
+
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
-    borderView.frame = ClockLayout.clockFrame(
-      in: view.bounds, safeAreaInsets: view.safeAreaInsets,
-      idiom: traitCollection.userInterfaceIdiom)
-    readingView.frame = borderView.innerFrame
+    // The band runs along the very edge of the screen, where the Dynamic Island covers a short
+    // piece of it. Everything that has to be read stays clear of the island, in the safe area.
+    borderView.frame = view.bounds
+    readingView.frame = borderView.innerFrame.intersection(
+      view.bounds.inset(by: view.safeAreaInsets))
 
     let inset = Self.infoButtonSize + Self.infoButtonMargin
     infoButton.frame = CGRect(

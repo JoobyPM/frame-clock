@@ -12,6 +12,7 @@ struct Snapshot {
     let alpha: UInt8
 
     var isUnpainted: Bool { alpha == 0 }
+    var isPainted: Bool { alpha == 255 }
     var isBlack: Bool { alpha == 255 && red == 0 && green == 0 && blue == 0 }
     var isWhite: Bool { alpha == 255 && red == 255 && green == 255 && blue == 255 }
     var isBlue: Bool { alpha == 255 && Int(blue) - Int(red) > 60 }

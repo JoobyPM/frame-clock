@@ -41,23 +41,37 @@ struct ClockScreenTests {
     #expect(snapshot.hasWhitePixel)
   }
 
+  @Test(.timeLimit(.minutes(1)))
+  func runningAppDrawsTheBandAlongTheEdgeOfTheScreenAndTheReadingInTheSafeArea() async throws {
+    try expectBandAlongTheEdgeAndReadingInTheSafeArea(of: try await runningClockScreen())
+  }
+
   @Test(
-    .enabled("the safe-area layout applies to iPhone only") {
+    .enabled("an iPad refuses to rotate on request, and has no Dynamic Island to keep clear of") {
       await UIDevice.current.userInterfaceIdiom == .phone
     },
     .timeLimit(.minutes(1)),
     arguments: [true, false])
-  func runningAppKeepsTheBandInsideTheSafeAreaOnIPhone(landscape: Bool) async throws {
+  func runningAppKeepsTheReadingClearOfTheDynamicIslandOnIPhone(landscape: Bool) async throws {
     let screen = try await runningClockScreen()
-    let band = try bandView(in: screen)
-    let reading = try readingView(in: screen)
 
     try await rotate(screen, toLandscape: landscape)
 
-    let safeArea = screen.bounds.inset(by: screen.safeAreaInsets)
-    #expect(safeArea != screen.bounds)
-    #expect(band.frame == safeArea)
-    #expect(reading.frame == band.innerFrame)
+    try expectBandAlongTheEdgeAndReadingInTheSafeArea(of: screen)
+    #expect(try readingView(in: screen).frame != bandView(in: screen).innerFrame)
+  }
+
+  @Test(.timeLimit(.minutes(1)))
+  func runningAppRoundsTheBandLikeTheCornersOfTheScreen() async throws {
+    let screen = try await runningClockScreen()
+    let band = try bandView(in: screen)
+
+    guard #available(iOS 26.0, *) else {
+      #expect(band.outerCornerRadius == 0)
+      return
+    }
+    #expect(band.outerCornerRadius > 0)
+    #expect(band.outerCornerRadius == screen.effectiveRadius(corner: .allCorners))
   }
 
   @Test(.timeLimit(.minutes(1)))
@@ -96,15 +110,25 @@ struct ClockScreenTests {
     (1080.0, 810.0),
     (1180.0, 200.0),
   ])
-  func laysTheBandAroundTheClockFrameAndTheReadingInsideIt(width: Double, height: Double) throws {
+  func laysTheBandAroundTheViewAndTheReadingInsideIt(width: Double, height: Double) throws {
     let controller = ClockViewController()
     controller.view.frame = CGRect(x: 0, y: 0, width: width, height: height)
     controller.view.layoutIfNeeded()
 
     let band = try bandView(in: controller.view)
-    // A view outside any window has no safe area insets, so the clock frame is its bounds.
+    // A view outside any window has no safe area insets.
     #expect(band.frame == controller.view.bounds)
     #expect(try readingView(in: controller.view).frame == band.innerFrame)
+  }
+
+  private func expectBandAlongTheEdgeAndReadingInTheSafeArea(of screen: UIView) throws {
+    let band = try bandView(in: screen)
+    let reading = try readingView(in: screen)
+    let safeArea = screen.bounds.inset(by: screen.safeAreaInsets)
+
+    #expect(band.frame == screen.bounds)
+    #expect(reading.frame == band.innerFrame.intersection(safeArea))
+    #expect(!reading.frame.isEmpty)
   }
 
   private func runningClockScreen() async throws -> UIView {

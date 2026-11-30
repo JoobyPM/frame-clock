@@ -30,9 +30,12 @@ The rest of this file is for people who work on it.
   agrees with the last digit of `SSS`.
 - The fraction of the second is the distance of the leading edge from the top centre, measured
   clockwise along the middle of the band, divided by the length of that whole loop.
-- The band is about 5% of the screen's short side thick. On iPad it runs along the very edge of
-  the screen. On iPhone it stays inside the safe area, clear of the Dynamic Island and the
-  rounded corners.
+- The band is about 5% of the screen's short side thick and runs along the very edge of the
+  screen. On an iPhone the Dynamic Island covers a short piece of it; the digits stay clear of
+  the island.
+- On iOS 26 and later the band turns each corner about the centre of the screen's own rounded
+  corner, so it keeps its thickness there. Earlier systems do not tell an app how round the
+  screen is, so there the band has square corners and the screen cuts them off.
 
 ## Accuracy
 
